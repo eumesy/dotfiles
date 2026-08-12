@@ -19,6 +19,7 @@ cask "claude"   # Claude.app（Claude Code のデスクトップ版もこのア�
 cask "codex"    # OpenAI Codex CLI（cask 配布の CLI。Claude Code から検証用 agent として呼ぶ。導入・認証・秘密情報の扱いは README「OpenAI Codex CLI（検証用 agent）」参照）
 cask "chatgpt"  # ChatGPT.app（OpenAI 公式デスクトップ版）。auto_updates の GUI cask なので版更新はアプリ自己更新に任せ、brew は宣言・初回 install のみ担う
 cask "karabiner-elements"  # キーボードカスタマイズ（キー remap）。install.sh が Dock にも追加
+cask "obsidian"  # App に加え CLI（/opt/homebrew/bin/obsidian → app 内 obsidian-cli）も入る。auto_updates なので版更新はアプリ自己更新に任せ、brew は宣言・初回 install のみ担う
 
 # Fonts
 cask "font-jetbrains-mono-nerd-font"  # Nerd Font グリフ付き JetBrains Mono（iTerm2 プロファイルで使用）
