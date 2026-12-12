@@ -126,6 +126,7 @@ Files and Folders で該当項目を有効化する。
 
 - **編集時の約束:** スクリプト・非対話 shell にも必要な `export`（PATH 等）は必ずガード行より**上**に置く。ガードより下に書くと非対話 shell には反映されない。
 - **反映タイミング:** Claude Code は起動時に `~/.zshrc` を非対話 source して alias/関数をスナップショット（`~/.claude/shell-snapshots/`）に焼き、各コマンド shell はそれを読む。zshrc を変えても効くのは次のセッション（スナップショット再生成後）から。即時反映したいときは当該スナップショットを削除する。
+- **ghq で取得したリポジトリは即 Ctrl-L の候補に入る:** zoxide は cd 時にしか記録しないため、zshrc の `ghq` ラッパー関数が `ghq get`/`clone`/`create`/`migrate` の実行前後で `ghq list` を比べ、新しく増えたリポジトリだけを `zoxide add` する。対話 shell 専用なので、install.sh 等のスクリプトから取得したものは対象外（必要なら `scripts/seed-zoxide.sh` で一括登録）。
 
 ## git
 

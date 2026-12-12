@@ -66,6 +66,29 @@ if command -v zoxide >/dev/null 2>&1; then
   fi
 fi
 
+# ghq get したら、取得したリポジトリを zoxide（Ctrl-L の候補）に追加する
+# zoxide の記録は cd 時のみで、ghq にはフック機構が無いのでラッパー関数で後処理する（対象: get/clone/create/migrate）。
+# 引数（URL 形式・複数指定・-p 等）は解釈せず、実行前後の ghq list を比べて新しく現れたものだけ足す
+# （既存エントリのスコアや zoxide remove 済みのエントリには触れない）。実行前の ghq list が失敗したら
+# 全件を新規扱いしないよう登録を飛ばす。戻り値は ghq 自体の終了ステータス（登録の成否は影響しない）
+if command -v ghq >/dev/null 2>&1 && command -v zoxide >/dev/null 2>&1; then
+  function ghq() {
+    case "$1" in
+      get|clone|create|migrate) ;;
+      *) command ghq "$@"; return ;;
+    esac
+    local repo listing
+    local -A before
+    listing=$(command ghq list --full-path) || { command ghq "$@"; return; }
+    for repo in ${(f)listing}; do before[$repo]=1; done
+    command ghq "$@" || return
+    for repo in ${(f)"$(command ghq list --full-path)"}; do
+      (( ${+before[$repo]} )) || command zoxide add -- "$repo"
+    done
+    return 0
+  }
+fi
+
 # Ctrl-L : 過去に訪れたディレクトリを fzf で検索して cd（frecency 順）
 # zoxide/fzf が無い環境ではキー押下時の command not found を避けるため、両方あるときだけ定義・bind
 if command -v zoxide >/dev/null 2>&1 && command -v fzf >/dev/null 2>&1; then
