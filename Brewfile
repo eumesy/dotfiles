@@ -16,6 +16,7 @@ cask "iterm2"
 cask "ghostty"  # ターミナル（GPU 描画・Claude Code の Shift+Enter/通知に無設定で対応）
 cask "cmux"     # Ghostty ベースのターミナル。AI エージェント並走用（ワークスペース管理・入力待ち通知・Agent Teams 統合）
 cask "rex-app"  # Rex（セッションが残る端末マルチプレクサ。見た目は scripts/rex-appearance.sh で端末共通の preset に合わせる）
+cask "stablyai/orca/orca", trusted: true  # Orca（AI エージェントを worktree ごとに並走させるアプリ）。公式 tap。短い名前の "orca" は別物（plotly のツール）。trusted は、公式以外の tap を brew bundle が確認なしで読み込むための指定（この cask だけを信頼する）
 cask "claude"   # Claude.app（Claude Code のデスクトップ版もこのアプリ。CLI は自己更新型のため install.sh で導入）
 cask "codex"    # OpenAI Codex CLI（cask 配布の CLI。Claude Code から検証用 agent として呼ぶ。導入・認証・秘密情報の扱いは README「OpenAI Codex CLI（検証用 agent）」参照。~/.codex/config.toml を repo 管理にするときは、auth.json と分離されていることを先に確認する）
 cask "antigravity-cli"  # Google Antigravity CLI（コマンド名 agy。Gemini をターミナルやスクリプトから呼ぶ agent。Gemini CLI は 2026-06-18 に個人プラン向けの提供を終えたので、後継のこちらを使う）

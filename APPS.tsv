@@ -3,6 +3,7 @@ Raycast	yes	-	-	ランチャー兼ウィンドウ配置。アプリ内の Launch
 Ghostty	-	yes	ghostty/config TERMINAL_APPEARANCE.conf	ターミナル
 cmux	-	-	cmux/cmux.json ghostty/config TERMINAL_APPEARANCE.conf	AI エージェント並走用ターミナル
 Rex	yes	yes	scripts/rex-appearance.sh TERMINAL_APPEARANCE.conf	端末マルチプレクサ。キーは Rex の初期設定のまま。アプリ内の Open Rex at login はオフにする（二重起動を防ぐ）
+Orca	yes	yes	-	AI エージェントを worktree ごとに並走させるアプリ
 iTerm	-	-	iterm2/profiles.json TERMINAL_APPEARANCE.conf	ターミナル
 Visual Studio Code	-	-	vscode/settings.json vscode/keybindings.json vscode/extensions	普段の同期は Settings Sync が主
 Claude	-	-	install.sh	ダークモードだけを設定
