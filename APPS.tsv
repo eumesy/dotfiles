@@ -2,7 +2,7 @@ app	login	dock	settings	note
 Raycast	yes	-	-	ランチャー兼ウィンドウ配置。アプリ内の Launch at login はオフにする（二重起動を防ぐ）
 Ghostty	-	yes	ghostty/config	ターミナル
 cmux	-	-	cmux/cmux.json ghostty/config	AI エージェント並走用ターミナル。見た目は Ghostty と共通
-Rex	-	yes	scripts/rex-appearance.sh	端末マルチプレクサ。見た目を Ghostty に合わせる（キーは Rex の初期設定のまま）
+Rex	yes	yes	scripts/rex-appearance.sh	端末マルチプレクサ。見た目を Ghostty に合わせる（キーは Rex の初期設定のまま）。アプリ内の Open Rex at login はオフにする（二重起動を防ぐ）
 iTerm	-	-	iterm2/profiles.json	ターミナル
 Visual Studio Code	-	-	vscode/settings.json vscode/keybindings.json vscode/extensions	普段の同期は Settings Sync が主
 Claude	-	-	install.sh	ダークモードだけを設定
