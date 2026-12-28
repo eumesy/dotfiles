@@ -11,7 +11,8 @@ if grep -qxE 'install\.sh|APPS\.tsv' <<< "$staged"; then
   scripts/lint-install.sh
 fi
 GENERATED_SET=(APPS.tsv MANUAL_STEPS.tsv README.md scripts/gen-readme.sh)
-if grep -qxE 'APPS\.tsv|MANUAL_STEPS\.tsv|README\.md|scripts/gen-readme\.sh' <<< "$staged"; then
+# pathspec で判定する（--name-only は改名時に新しい名前しか出さず、一式の改名を見落とすため）
+if ! git diff --cached --quiet -- "${GENERATED_SET[@]}"; then
   # 作業ツリーではなく index（実際に commit される内容）で同期を検査する。どれを partial staging
   # しても commit 断面のズレを捕まえるため、generator も含めた一式を index から一時ディレクトリへ
   # 展開し、その staged generator を実行する（欠けたファイルがあれば git show が失敗して止まる）
