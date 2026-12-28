@@ -30,6 +30,8 @@ git clone https://github.com/eumesy/dotfiles.git ~/ghq/github.com/eumesy/dotfile
 ~/ghq/github.com/eumesy/dotfiles/install.sh   # ~/dotfiles symlink も作られる
 ```
 
+初回の install.sh は、Homebrew 経由の MacTeX（TeX Live 一式）のダウンロードとインストールが重いため時間がかかる。
+
 インストールされるもの:
 
 - Homebrew と [`Brewfile`](Brewfile) に列挙したパッケージ
