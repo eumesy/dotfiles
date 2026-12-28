@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""gemini-ask — Gemini に、読み取り専用で 1 回だけ質問する
+
+背景:
+  Google Antigravity CLI（agy）の `agy -p` は、作業フォルダのファイルを確認なしで変更しうる。
+  Codex の `--sandbox read-only` に当たるモードが無い（1.6.4 時点。`--mode plan` は質問に答えず
+  実装計画を作ることがある）ので、権限ルールで読み取り専用にして呼ぶ。Claude Code からも使う。
+  暫定の仕組みで、廃止の条件は https://github.com/eumesy/dotfiles/issues/3 にある。
+
+処理の流れ:
+  1. 認証情報のパス一覧（SECRET_PATHS_FILE）を読み、読み取りの拒否ルールにする（読めなければ中止）
+  2. 空の一時フォルダで agy を読み取り専用の設定で起動し、JSON で結果を受け取る
+  3. 成功なら答えだけを stdout に出す。失敗・時間切れなら理由を stderr に出し、0 以外で終わる
+
+読み取り専用の中身（拒否ルールは agy の仕様で、利用者の許可設定より優先される）:
+  - ファイルの書き込み、コマンドの実行、URL の取得と閲覧、MCP を拒否する
+  - agentMode を空（default モード）に固定し、-C のフォルダだけ読み取りを許可する。既定の auto では
+    どこでも読めるため
+  - TMPDIR を空の一時フォルダに変えて渡す。agy は TMPDIR の下を許可なしで読めるため（1.6.4 で実測）
+  - -C のフォルダを agy の作業フォルダにしない。作業フォルダの .agents/ にある hooks と MCP の
+    起動コマンドは、拒否ルールに関係なく実行されるため（1.6.4 で実測）
+  - 制限は agy 自身が守るもので、OS のサンドボックスではない。agy を更新したら
+    scripts/test-gemini-ask.sh で確かめる
+  - 質問、フォルダ内のファイル名の一覧、読んだファイルの内容は Google に送られる
+
+使い方:
+  gemini-ask "質問"
+  gemini-ask -C ~/path/to/repo "README の要点は？"
+  gemini-ask < prompt.md
+
+依存: agy（Brewfile の antigravity-cli。`agy login` 済みであること）、eumesy/claude の clone
+"""
+import argparse
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+# ---- CONFIG ----
+SECRET_PATHS_FILE = Path.home() / "ghq/github.com/eumesy/claude/shared/SECRET_PATHS.txt"
+DENIED_ACTIONS = ["write_file(*)", "command(*)", "read_url(*)", "execute_url(*)", "mcp(*)"]
+# -C のフォルダの外を読ませないための固定値（利用者の agy の設定が緩くても、こちらを優先させる）
+FIXED_SETTINGS = {"agentMode": "", "toolPermission": "request-review", "allowNonWorkspaceAccess": False}
+# サブエージェントに任せると、その結果を待たずに途中経過だけを返すことがあるので、使わせない
+PREAMBLE = """The files for this question are in: {folder}
+You can only read files there. Writing, running commands and web access are blocked; do not try them.
+Do the work yourself, without subagents, and give the complete answer in this reply.
+
+Files (relative paths{note}):
+{files}
+
+Question:
+"""
+# agy はファイルの一覧や検索をコマンドで行うので、コマンドを拒否すると使えない。代わりに一覧を渡す
+MAX_LISTED_FILES = 2000
+UNLISTED_FOLDERS = {".git", "node_modules", ".venv", "venv", "__pycache__"}
+DEFAULT_TIMEOUT = 300  # seconds
+KILL_GRACE = 10  # agy 自身の時間切れ処理を待つ秒数。過ぎたら強制終了する
+EXIT_TIMEOUT = 124  # GNU timeout と同じ
+
+
+def fail(message, code=1):
+    print(f"gemini-ask: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def secret_read_rules():
+    try:
+        lines = SECRET_PATHS_FILE.read_text(encoding="utf-8-sig").splitlines()
+    except OSError as e:
+        fail(f"cannot read the secret path list: {e}")
+    paths = [s.strip() for s in lines if s.strip() and not s.lstrip().startswith("#")]
+    if not paths:
+        fail(f"the secret path list is empty: {SECRET_PATHS_FILE}")
+    rules = set()
+    for p in paths:
+        full = os.path.expanduser(p).rstrip("/")
+        # 秘密パス自体やその親が symlink でも、実体の側から読めないようにする
+        rules |= {f"read_file({full})", f"read_file({os.path.realpath(full)})"}
+    return sorted(rules)
+
+
+def list_files(folder):
+    files = []
+    for root, dirs, names in os.walk(folder):
+        dirs[:] = sorted(d for d in dirs if d not in UNLISTED_FOLDERS)
+        for name in sorted(names):
+            if len(files) == MAX_LISTED_FILES:
+                return files, True
+            path = os.path.join(root, name)
+            # フォルダの外を指す symlink は載せない（開こうとして拒否されると、agy が回答ごと打ち切る）
+            if os.path.islink(path) and not Path(os.path.realpath(path)).is_relative_to(folder):
+                continue
+            files.append(os.path.relpath(path, folder))
+    return files, False
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        prog="gemini-ask",
+        description="Ask Gemini one question in read-only mode (via Antigravity CLI).",
+    )
+    parser.add_argument("prompt", nargs="?", help="question; read from stdin if omitted")
+    parser.add_argument("-C", "--dir", default=".", help="folder Gemini may read (default: current)")
+    parser.add_argument("--model", help="model slug (see: agy models)")
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, metavar="SEC",
+                        help="time limit in seconds (default: %(default)s)")
+    args = parser.parse_args()
+    if args.timeout <= 0:
+        parser.error("--timeout must be positive")
+    if not os.path.isdir(args.dir):
+        parser.error(f"not a folder: {args.dir}")
+    if args.prompt is None:
+        if sys.stdin.isatty():
+            parser.error("no question given")
+        try:
+            args.prompt = sys.stdin.buffer.read().decode("utf-8")
+        except UnicodeDecodeError:
+            parser.error("the question must be UTF-8 text")
+    if not args.prompt.strip():
+        parser.error("the question is empty")
+    return args
+
+
+def exit_on_signal(signum, _frame):
+    sys.exit(128 + signum)
+
+
+def run_agy(args, workspace):
+    folder = os.path.realpath(args.dir)
+    settings = {**FIXED_SETTINGS, "permissions": {
+        "allow": [f"read_file({folder})"],
+        "deny": DENIED_ACTIONS + secret_read_rules(),
+    }}
+    files, truncated = list_files(folder)
+    note = f"; only the first {MAX_LISTED_FILES} are listed" if truncated else ""
+    prompt = PREAMBLE.format(folder=folder, note=note, files="\n".join(files)) + args.prompt
+    # --no-server: 他の agy と共有する常駐サーバーを使わない（強制終了に巻き込まず、残しもしない）
+    command = ["agy", "--no-server", "--settings", json.dumps(settings), "--disable-slash-commands",
+               "--print-timeout", f"{args.timeout}s", "--output-format", "json"]
+    if args.model:
+        command += ["--model", args.model]
+    command += ["--print", prompt]
+    # 既定の動作では後始末をせずに終わり、別グループの agy が残るので、例外に変える
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, exit_on_signal)
+    try:
+        # 子プロセスごと止められるように、別のプロセスグループで動かす
+        process = subprocess.Popen(command, cwd=workspace,
+                                   env={**os.environ, "TMPDIR": workspace}, stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   text=True, encoding="utf-8", errors="replace",
+                                   start_new_session=True)
+    except FileNotFoundError:
+        fail("agy is not installed (brew install --cask antigravity-cli)")
+    except OSError as e:
+        fail(f"cannot start agy: {e}")
+    try:
+        out, err = process.communicate(timeout=args.timeout + KILL_GRACE)
+    except BaseException as e:  # Ctrl-C や SIGTERM でも agy を残さない
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait()
+        if isinstance(e, subprocess.TimeoutExpired):
+            fail(f"no answer within {args.timeout} seconds; stopped agy", EXIT_TIMEOUT)
+        if isinstance(e, KeyboardInterrupt):
+            sys.exit(130)
+        raise
+    return process.returncode, out, err
+
+
+def main():
+    args = parse_args()
+    with tempfile.TemporaryDirectory(prefix="gemini-ask-") as workspace:
+        code, out, err = run_agy(args, workspace)
+    if err.strip():
+        print(err.rstrip(), file=sys.stderr)
+    try:
+        result = json.loads(out)
+        status, response = result["status"], result.get("response") or ""
+    except (ValueError, KeyError, TypeError):
+        fail(f"unexpected output from agy (exit {code}): {out.strip()[:500]}")
+    if code != 0 or status != "SUCCESS":
+        fail(f"agy failed (exit {code}, status {status}): {result.get('error') or 'no details'}")
+    if not response.strip():
+        fail("agy returned an empty answer")
+    print(response.rstrip())
+
+
+if __name__ == "__main__":
+    main()
