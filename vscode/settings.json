@@ -22,12 +22,13 @@
   // 失敗はステータスバーの ✗ と Problems パネル（⇧⌘M）で確認できる
   "latex-workshop.message.error.show": false,
   "latex-workshop.message.warning.show": false,
-  // エディタ横のタブに PDF 表示（⌘click で PDF⇔ソース相互ジャンプ）
+  // エディタ横のタブに PDF 表示
   "latex-workshop.view.pdf.viewer": "tab",
   "latex-workshop.synctex.afterBuild.enabled": true,
   // PDF 上のダブルクリックでソースの該当行へジャンプ（Overleaf と同じ操作感）
   "latex-workshop.view.pdf.internal.synctex.keybinding": "double-click",
   // 数式プレビュー（MathJax）が解釈できないパッケージ由来コマンドの代替定義（実ビルドには無関係）
+  // 絶対パスなのでホームが /Users/sho の端末だけで効く（ファイルが無い端末ではエラーも出ずに無効になる）
   "latex-workshop.hover.preview.newcommand.newcommandFile": "/Users/sho/dotfiles/vscode/latex-preview-macros.tex",
   // mathtools 系コマンド（\coloneqq 等）もプレビューで解釈させる。
   // 拡張の内部既定（baseExtensions）にも mathtools は含まれるが、公式ドキュメント上の
