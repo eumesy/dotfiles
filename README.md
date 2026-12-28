@@ -127,14 +127,18 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 ## Claude Code グローバル設定
 
-- CLI は自己更新型のため brew 管理外とし、install.sh が公式 native installer で導入する（デスクトップ版 Claude.app は通常どおり [`Brewfile`](Brewfile) の cask）
-- **Claude.app（デスクトップ版）の外観**: ダークモードに固定する。設定の実体は `~/Library/Application Support/Claude/config.json` の `userThemeMode` キーだが、この JSON には OAuth トークンが同居するため symlink 管理はしない（repo に秘密が漏れる）。install.sh が該当キーだけを `plutil` で in-place に `dark` へ書き換える（macOS 標準・冪等・他キーは保持）。config.json はアプリ初回起動時に作られるため、未起動の新規端末ではスキップされる（起動後に install.sh を再実行するか、アプリの Settings → Appearance → Dark で設定）
-- **認証**: 各マシンで初回に `claude` を起動しブラウザでログインする。資格情報は macOS Keychain に保存され、repo では同期されない（Codex 同様、資格情報はこの repo にも eumesy/claude にも入れない）
-- 実体は別リポジトリ [eumesy/claude](https://github.com/eumesy/claude)（CLAUDE.md・settings.json・skills/・themes/）。install.sh が `ghq get` で `~/ghq/github.com/eumesy/claude` に clone し、`~/.claude/` 配下から symlink を張る
-- 他端末や GitHub Web での編集を取り込む手順は前述「複数 Mac での運用（変更の同期）」参照（pull すれば symlink 経由で反映される）
-- **安全の床の SSOT と生成器**: 秘密パス（`~/.ssh` 等）と exfil 遮断ドメインは eumesy/claude の `shared/SECRET_PATHS.txt`・`shared/EXFIL_DOMAINS.txt` を唯一の情報源とし、`scripts/generate_safety.py` が `settings.json` の該当箇所（sandbox の denyRead/deniedDomains・permissions.deny の Read/WebFetch ルール）と Codex 用断片を生成する。値の追加・変更はこの 2 テキストだけを編集して `python3 scripts/generate_safety.py` で再生成する（settings.json 側は手編集しない）。方針・脅威モデルは同 repo の `shared/SAFETY.md`
-- install.sh は eumesy/claude が clone 済みなら `generate_safety.py --check` を実行し、settings.json が SSOT と乖離していれば警告する（install 自体は止めない）
-- **カスタムテーマ**: `themes/highlight-you.json` は自分の依頼（ユーザーメッセージ）の背景を濃いアンバー（琥珀）で塗って、長いアシスタント応答の中で自分の発言を遡って見つけやすくするテーマ。`settings.json` の `theme` を `custom:highlight-you` にするか、CLI で `/theme` から選ぶと有効になる（`~/.claude/themes/` はファイル保存でホットリロードされる想定。symlink 経由で反映されないときは `/theme` で選び直すか Claude Code を再起動する）。背景色を変えたいときは同ファイルの `overrides.userMessageBackground`（16 進カラー）1 箇所だけ直す。この背景塗りは `tui: "fullscreen"` 時のみ有効（背景トークンは全画面レンダラー専用）。文字色は全体の `text`（既定は明色）を使うため、背景は文字が読める濃色にする
+CLI と設定は install.sh が導入する。設定の実体は別リポジトリ [eumesy/claude](https://github.com/eumesy/claude) にあり、`~/.claude/` から symlink で参照している。
+
+### 端末ごとに一度だけ行うこと
+
+- **ログイン**: 端末で `claude` を起動し、ブラウザでログインする。資格情報は端末内に保存され、他の端末には同期されない（repo にも入れない）。
+- **Claude.app をダークモードにする**: アプリを一度起動して終了し、install.sh を再実行する。アプリの Settings → Appearance → Dark で選んでもよい。
+
+### 設定を変えたいとき
+
+- **設定・スキル全般**: `~/ghq/github.com/eumesy/claude` のファイルを編集して commit & push する。他の端末には自動で届く（「複数 Mac での運用（変更の同期）」節を参照）。
+- **自分の発言の背景色**: eumesy/claude の `themes/highlight-you.json` にある `overrides.userMessageBackground` を、文字が読める濃い色（`#33260f` のような 16 進表記）に変える。反映されなければ、`/theme` で「Highlight your messages (amber)」を選び直すか Claude Code を再起動する。`settings.json` の `tui` が `fullscreen` のときだけ表示される。
+- **Claude に読ませないファイル・接続させないドメイン**: eumesy/claude の `shared/SECRET_PATHS.txt` / `shared/EXFIL_DOMAINS.txt` を編集し、同 repo で `python3 scripts/generate_safety.py` を実行し、`git diff` で確認して commit & push する。`settings.json` の該当箇所は自動生成で、直接足したルールは再生成で消える。install.sh が安全の床について警告したときは、直接足したルールがあれば先に 2 つのテキストへ移し、表示されたコマンドを実行する。仕組みと方針は [`shared/SAFETY.md`](https://github.com/eumesy/claude/blob/main/shared/SAFETY.md) にある。
 
 ## OpenAI Codex CLI（検証用 agent）
 
@@ -159,15 +163,16 @@ Files and Folders で該当項目を有効化する。
 
 ## zsh / シェル設定
 
-`zsh/zshrc`（実体は install.sh が `~/.zshrc` へ symlink）は、先頭で PATH を通した直後に `[[ -o interactive ]] || return 0` を置き、**対話 shell 以外では以降を読み込まない**。エイリアス（`ls`=eza など）・fzf/zoxide・補完・`chpwd` 自動 ls といった対話用の設定は、スクリプトや Claude Code 等のエージェントが打つ非対話 shell には不要で、むしろ有害（eza は BSD `ls` の drop-in ではなくソート・フラグ差でコマンドが期待どおり動かず手戻りになる）なため。
+主に編集するのは次の 2 つ。install.sh が、Homebrew の PATH を通す [`zsh/zprofile`](zsh/zprofile) とあわせてホームディレクトリに symlink する。使えるキー操作やエイリアスは zshrc のコメントに書いてある。
 
-`zsh/zshenv`（実体は install.sh が `~/.zshenv` へ symlink）は、対話・非対話・スクリプトを問わず**全 zsh 起動で最初に読まれる**。ロケール（`LANG`／`LANGUAGE`）のように全 shell で一貫させたい基盤の環境変数だけを置く。CLI のメッセージ言語は英語に固定（`LANGUAGE=en_US:en`）しており、GUI アプリの言語順（macOS の `AppleLanguages=en-JP,ja-JP` = 英語優先）と方向を揃えている。`LANGUAGE` を参照するのは gettext 対応ツール（wget・gpg 等）だけで、macOS 標準の BSD 系ツールは無視する。
+- [`zsh/zshrc`](zsh/zshrc): 普段の操作に関する設定（キー操作、エイリアス、補完、プロンプトなど）と PATH
+- [`zsh/zshenv`](zsh/zshenv): 表示言語など、スクリプトも含むすべての zsh に効かせる環境変数
 
-- **なぜ ja を入れないか:** 英語は原文で翻訳カタログ(.mo)を持たないため、`LANGUAGE` に `ja_JP` を混ぜると gettext がカタログのない `en` を飛ばして「カタログのある `ja`」に落ち、ja 訳を同梱するツール（wget・gpg 等）が日本語表示になる（実測: `LANGUAGE=en_US:ja_JP` で `wget` が「URLがありません」）。英語優先を保つには `en` で止める。`LANG`/`LANGUAGE` は `:-` 既定で書き、`LANG=C cmd` のような明示指定は尊重する。
+### 知っておくと便利なこと
 
-- **編集時の約束:** スクリプト・非対話 shell にも必要な `export`（PATH 等）は必ずガード行より**上**に置く。ガードより下に書くと非対話 shell には反映されない。
-- **反映タイミング:** Claude Code は起動時に `~/.zshrc` を非対話 source して alias/関数をスナップショット（`~/.claude/shell-snapshots/`）に焼き、各コマンド shell はそれを読む。zshrc を変えても効くのは次のセッション（スナップショット再生成後）から。即時反映したいときは当該スナップショットを削除する。
-- **ghq で取得したリポジトリは即 Ctrl-L の候補に入る:** zoxide は cd 時にしか記録しないため、zshrc の `ghq` ラッパー関数が `ghq get`/`clone`/`create`/`migrate` の実行前後で `ghq list` を比べ、新しく増えたリポジトリだけを `zoxide add` する。対話 shell 専用なので、install.sh 等のスクリプトから取得したものは対象外（必要なら `scripts/seed-zoxide.sh` で一括登録）。
+- **変更の反映**: zshrc を編集したら、開いている端末で Enter を押すと読み込まれる。エイリアスなどを削除したときは `reload` を実行する。環境変数（`export`）の削除と zshenv の変更は、新しいタブを開くと反映される。起動中の Claude Code には次のセッションから効く。
+- **リポジトリへの移動**: 端末で新しく `ghq get` したリポジトリは、すぐに `Ctrl-L` の候補に出る。スクリプトや Claude Code が取得したものは出ないので、`~/dotfiles/scripts/seed-zoxide.sh` でまとめて登録する（過去に `cd` した場所も登録される）。
+- **コマンドのメッセージは英語**: 1 回だけ変えたいときは `LANGUAGE=ja_JP wget ...` のように前に付ける（日本語訳を持つコマンドだけに効く）。
 
 ## git
 
@@ -199,36 +204,28 @@ git の設定は install.sh が行うので、手で設定するものはない�
 
 ### show-diff — ターミナルに色付き横二列 diff を表示する
 
-stdin で受けた patch を、実行中のターミナルアプリの機能で色付き横二列（side-by-side）表示する。主用途は Claude Code セッションでの diff レビュー: Claude Code の TUI は Bash 出力の ANSI 色を strip し side-by-side 表示も未対応（上流 issue #18728 ほか）のため、ターミナル側で表示する。Ghostty では AppleScript で**現在タブを下分割**（`--tab` なら現在ウィンドウの新規タブ）して git-split-diffs + less で表示し、cmux では内蔵の `cmux diff` viewer に委譲する。
-
-**使い方:**
+diff を渡すと、いま使っている端末の中に左右 2 列・色付きで表示する。Ghostty（1.3 以降）と cmux で使える。それ以外の端末（iTerm2、VS Code など）ではエラーになる。
 
 ```sh
 git diff | show-diff                                      # 作業ツリーの diff を下ペインに
 git show HEAD | show-diff --title "課題名 — HEAD の diff"  # タイトル付き（タブ一覧で識別できる）
-git diff main...topic | show-diff --tab                   # 大きい diff は新規タブで
+git diff main...topic | show-diff --tab                   # 大きい diff は新規タブで（Ghostty のみ）
 ```
 
-**表示中の操作（ペイン/タブの中身は less）:**
+Ghostty での操作:
 
-- スクロール: `j`/`k`・スペース、検索: `/<パターン>`
-- **閉じる: `q`**。less 終了と同時にシェルが `exit` し、ペイン/タブごと自動で閉じる（閉じ忘れて残っているペインも `q` でよい。万一 less が終わってシェルだけ残っていたら `exit` で閉じる）
+- スクロール: `j` / `k` / スペース
+- 検索: `/<パターン>`
+- 閉じる: `q`（ペインやタブごと閉じる）
 
-**オプション**（正確な仕様は `show-diff --help` とスクリプト冒頭コメントが正）:
+オプション（`--title` 以外は Ghostty 専用）:
 
-- `--title <text>`: タブタイトル・cmux diff タイトル。「<セッションの課題> — <diff の対象>」の形を推奨（repo@branch のような機械的な名前は並行セッション下で識別に役立たない）
-- `--tab`: ペイン分割でなく現在ウィンドウの新規タブで開く（大きい diff 向け）
-- `--direction down|right|up|left`: 分割方向（既定 down。横二列 diff は幅が要るので全幅を保つ下分割が既定）
-- `--match <substr>`: タブタイトルに <substr> を含むターミナルの隣に開く（既定は最前面ウィンドウのフォーカス中ターミナル。Claude Code はタブタイトルに会話要約を付けるので、セッションを指名して開ける）
+- `--title <text>`: タイトルを付ける。
+- `--tab`: 下ペインではなく新しいタブで開く。
+- `--direction down|right|up|left`: ペインを開く方向（既定は `down`）。
+- `--match <substr>`: タイトルに `<substr>` を含むタブを分割して開く。省略時や見つからないときは、いま操作しているタブに開く。`--tab` とは併用できない。
 
-**前提・注意:**
-
-- 対応端末は Ghostty 1.3+（AppleScript 対応版）と cmux。それ以外では exit 3 でエラーメッセージを出して終わる（その場合はチャットの fenced diff 等で代替）
-- Claude Code から呼ぶ場合はサンドボックス外実行（要承認）になる（osascript / cmux ソケットがサンドボックス遮断のため）
-- patch は `$TMPDIR` の一時ファイル経由で受け渡す。通常はペイン側が表示後に削除し、cmux 経路など残った分も OS の TMPDIR 掃除で消える
-- Ghostty のウィンドウが 1 枚も無いと `could not drive Ghostty via AppleScript` で exit 3（先にウィンドウを開いてから使う）
-
-運用規約（いつ・どう使うか、開く前のチャット宣言）は eumesy/claude の CLAUDE.md「diff の見せ方」、Ghostty AppleScript の実装 gotcha は skill `ghostty-terminal-automation` を参照。
+`could not drive Ghostty via AppleScript` と出たら、Ghostty のウィンドウを開いてからやり直す。開いているのに出る場合は、Ghostty が 1.3 以降かを確認する。仕組みと制約は [`bin/show-diff`](bin/show-diff) の冒頭コメントにある。
 
 ## LaTeX 執筆環境
 

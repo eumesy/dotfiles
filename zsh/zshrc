@@ -13,6 +13,11 @@ typeset -U path PATH  # 重複エントリを自動排除（再 source・上の�
 # 打つコマンド）に、対話用エイリアス（ls=eza など）・chpwd 自動 ls・fzf/zoxide・補完を
 # 読み込ませない。漏れると ls=eza のソート指定やフラグ差でコマンドが期待どおり動かず
 # 手戻りになる（BSD ls とは -t 等の意味が違う）。PATH は上で通済みなのでここで抜ける。
+# 編集時の約束: スクリプト・非対話 shell にも必要な export（PATH 等）は、
+# 必ず下の `[[ -o interactive ]] || return 0` より上に置く。
+# Claude Code は起動時に ~/.zshrc を非対話で読んで ~/.claude/shell-snapshots/ に保存し、以後の
+# コマンドではそれを使う。zshrc の変更が Claude Code に効くのは次のセッションから
+# （すぐ反映したいときは、そのスナップショットを削除する）。
 [[ -o interactive ]] || return 0
 
 # fzf のキーバインド・補完 (Ctrl-R 履歴検索など)。未インストール／PATH 欠落時のエラー抑止に command -v でガード
@@ -162,7 +167,7 @@ function source-zshrc-if-updated() {
 add-zsh-hook precmd source-zshrc-if-updated
 
 # reload: シェルを丸ごと再起動して設定をクリーンに読み直す
-# （自動リロードと違い、設定の削除も反映される。カレントディレクトリ・履歴は保持）
+# （自動リロードと違い、alias・関数等の削除も反映される。export 済みの環境変数は引き継がれる。カレントディレクトリ・履歴は保持）
 alias reload='exec zsh'
 
 # starship: モダンなプロンプト（デフォルト設定のまま使用。~/.config/starship.toml は不要）
