@@ -111,6 +111,9 @@ for f in settings.json keybindings.json; do
 done
 
 # ---- 6. git ----
+# 未設定だと、git が「ユーザー名@ホスト名」を commit の author にしてしまう（Mac の名前を変えると author も変わる）。
+# 名前（user.name）は、macOS のアカウントのフルネームが使われるので設定しない
+git config --global user.email sho.yokoi@gmail.com
 git config --global credential.helper osxkeychain
 # リポジトリ同梱の git hooks を有効化（pre-commit で install.sh の冪等性 lint）
 git config core.hooksPath scripts/githooks
