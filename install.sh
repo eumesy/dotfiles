@@ -265,7 +265,8 @@ ln -sfn "$PWD/cmux/cmux.json" "$HOME/.config/cmux/cmux.json"
 # だけを plutil で in-place 書き換えする。plutil は macOS 標準（依存なし）で JSON 形式を保ち、
 # 他キー・トークンは保持、何度実行しても結果は同じ（冪等）。config.json はアプリ初回起動時に
 # 作られるので、未起動の新規端末ではこのキーだけのファイルを先に置く（他のキーはアプリが足す想定）。
-# トークンが入るファイルなので、本人だけが読める権限で作る。
+# トークンが入るファイルなので、本人だけが読める権限で作り、存在確認の直後にアプリが作っていた場合は
+# 上書きしない（set -C）。
 # ※ Claude.app 起動中に書き換えると終了時に上書きされうるため、Claude.app を終了してから
 #    実行するのが安全（反映は次回起動時）。
 CLAUDE_APP_CONFIG="$HOME/Library/Application Support/Claude/config.json"
@@ -273,8 +274,9 @@ if [ -f "$CLAUDE_APP_CONFIG" ]; then
   plutil -replace userThemeMode -string dark "$CLAUDE_APP_CONFIG" \
     || echo "==> Claude.app のダークモード設定に失敗（config.json が不正?）。スキップします"
 else
-  mkdir -p "$(dirname "$CLAUDE_APP_CONFIG")"
-  (umask 077; printf '{"userThemeMode":"dark"}\n' > "$CLAUDE_APP_CONFIG")
+  { mkdir -p "$(dirname "$CLAUDE_APP_CONFIG")" \
+      && (umask 077; set -C; printf '{"userThemeMode":"dark"}\n' > "$CLAUDE_APP_CONFIG"); } \
+    || echo "==> Claude.app の config.json を作れませんでした。スキップします"
 fi
 
 # ---- 18. 自作 CLI（bin/）を ~/.local/bin へ symlink ----
