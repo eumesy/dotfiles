@@ -50,13 +50,13 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 ### install.sh 完了後の手動ステップ
 
-install.sh は最後に、まだ済んでいないものだけを順に案内する。ログインコマンドやアプリは自動で開くので、人が行うのはブラウザでの承認や権限の許可だけ。後回しにした分は、次のコマンドで続きから再開できる（`--status` を付けると完了状況だけを表示する）。Karabiner-Elements と Raycast の権限は自動で確認できないので、許可し忘れていても完了と表示される。Tailscale の Start on Login も同様。
+install.sh は最後に、まだ済んでいないものだけを順に案内する。ログインコマンドやアプリは自動で開くので、人が行うのはブラウザでの承認や設定、権限の許可だけ。後回しにした分は、次のコマンドで続きから再開できる（`--status` を付けると完了状況だけを表示する）。Karabiner-Elements と Raycast の権限は自動で確認できないので、許可し忘れていても完了と表示される。
 
 ```sh
 ~/dotfiles/scripts/setup-steps.sh
 ```
 
-端末ごとに一度だけ必要な手順は次のとおり（[`MANUAL_STEPS.tsv`](MANUAL_STEPS.tsv) から生成。直すときは TSV を編集して [`scripts/gen-readme.sh`](scripts/gen-readme.sh) を実行する）。
+端末ごとに一度だけ（Tailscale の MagicDNS と HTTPS Certificates は最初の 1 台でだけ）必要な手順は次のとおり（[`MANUAL_STEPS.tsv`](MANUAL_STEPS.tsv) から生成。直すときは TSV を編集して [`scripts/gen-readme.sh`](scripts/gen-readme.sh) を実行する）。
 
 <!-- MANUAL_STEPS:BEGIN 自動生成: scripts/gen-readme.sh。手で編集しない -->
 
@@ -67,6 +67,7 @@ install.sh は最後に、まだ済んでいないものだけを順に案内す
 5. **Raycast の初期設定**: アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）
 6. **Tailscale にログイン**: アプリの案内に従い、System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオンにし、Touch ID かパスワードで認証して Done を押す（macOS 14 以前は Privacy & Security で Allow を押して認証する）。VPN 構成の追加を求められたら Allow を押す。続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認する（他の端末と同じアカウントを使う）。最後にアプリの設定で Start on Login をオフにする（自動起動は repo 側で設定済み）
 7. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration を開き、画面の案内に従って追加する（管理者の認証を求められたら承認する）
+8. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: Tailscale を接続した状態で行う（切断中は、有効にしても完了と判定されない）。ブラウザで開く管理画面の DNS ページ（<https://console.tailscale.com/admin/dns>）で、MagicDNS を Enable にし（有効ならそのまま）、続けて HTTPS Certificates の Enable HTTPS を押して、端末名と tailnet の DNS 名が公開台帳に載ることの確認に同意する。知られたくない端末名があれば、その前に Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名する。tailnet 全体の設定なので、1 台で済ませれば他の端末では不要
 
 <!-- MANUAL_STEPS:END -->
 

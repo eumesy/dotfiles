@@ -18,6 +18,7 @@ VSCODE_STATE="$HOME/Library/Application Support/Code/User/globalStorage/state.vs
 KARABINER_DRIVER=org.pqrs.Karabiner-DriverKit-VirtualHIDDevice
 TAILSCALE_CLI=/Applications/Tailscale.app/Contents/MacOS/Tailscale
 TAILSCALE_TIMEOUT=10  # 秒
+TAILSCALE_DNS_URL=https://console.tailscale.com/admin/dns
 
 # ---- ステップごとの処理 ----
 # check_<id>: 完了なら 0（出力は捨てられる）。start_<id>: 人の操作が要るところまで進める。
@@ -48,13 +49,17 @@ start_karabiner() { open_app "Karabiner-Elements"; }
 check_raycast() { [ "$(defaults read com.raycast.macos onboardingCompleted)" = 1 ]; }
 start_raycast() { open_app "Raycast"; }
 
-# ログイン済みなら、VPN を一時的に切っていても（Stopped）完了とみなす。
 # 新しい Mac には tailscale コマンドがまだ無いことがあるので、アプリ内の実体を呼ぶ。GUI と兼用の
-# 実行ファイルなので、TAILSCALE_BE_CLI=1 で CLI として動かす。応答が無ければ打ち切って未完了とみなす
+# 実行ファイルなので、TAILSCALE_BE_CLI=1 で CLI として動かす。応答が無ければ打ち切って失敗とする
+tailscale_status() { # $1: 取り出す値のキーパス（plutil の形式）
+  TAILSCALE_BE_CLI=1 with_timeout "$TAILSCALE_TIMEOUT" "$TAILSCALE_CLI" status --json --peers=false \
+    | plutil -extract "$1" raw -o - -
+}
+
+# ログイン済みなら、VPN を一時的に切っていても（Stopped）完了とみなす
 check_tailscale() {
   local state
-  state="$(TAILSCALE_BE_CLI=1 with_timeout "$TAILSCALE_TIMEOUT" "$TAILSCALE_CLI" status --json --peers=false \
-    | plutil -extract BackendState raw -o - -)" || return 1
+  state="$(tailscale_status BackendState)" || return 1
   case "$state" in Running|Starting|Stopped) return 0 ;; *) return 1 ;; esac
 }
 start_tailscale() { open_app "Tailscale"; }
@@ -62,6 +67,20 @@ start_tailscale() { open_app "Tailscale"; }
 # コマンドの置き場所や中身はアプリの版で変わりうるので、install.sh では作らず、アプリの設定画面に任せる
 check_tailscale_cli() { command -v tailscale; }
 start_tailscale_cli() { open_app "Tailscale"; }
+
+# tailnet 全体の設定なので、1 台で有効にすれば、ほかの端末では最初から完了になる。
+# CertDomains は、HTTPS Certificates が有効なときだけ、この端末のドメイン名が入る。
+# どちらも手元に届いた設定の値なので、VPN の切断中に変えた分は、接続するまで反映されない
+check_tailscale_dns() {
+  [ "$(tailscale_status CurrentTailnet.MagicDNSEnabled)" = true ] || return 1
+  [ -n "$(tailscale_status CertDomains.0)" ]
+}
+start_tailscale_dns() { open_and_wait "$TAILSCALE_DNS_URL"; }
+
+# アプリの内部設定なので、将来の版で変わりうる（読めないときはオンとみなし、注意を表示する）
+tailscale_start_on_login_is_off() {
+  [ "$(defaults read io.tailscale.ipn.macsys TailscaleStartOnLogin 2>/dev/null)" = 0 ]
+}
 
 # ---- 共通処理 ----
 
@@ -78,8 +97,10 @@ with_timeout() { # $1: 秒数  $2...: コマンド
   ' "$@"
 }
 
-open_app() { # $1: アプリ名
-  open -a "$1" || return 1
+open_app() { open_and_wait -a "$1"; } # $1: アプリ名
+
+open_and_wait() { # $@: open の引数
+  open "$@" || return 1
   printf '    Press Enter when done: '
   # サブシェルで読む: 下の trap が有効なままだと、Ctrl-C を押しても read が中断されない
   (read -r _) || return 1
@@ -93,7 +114,8 @@ print_done() { # $1: id  $2: title
     karabiner|raycast)
       echo "         (Cannot verify System & App Protection Override. If the app does not work, check it in System Settings.)" ;;
     tailscale)
-      echo "         (Cannot verify Start on Login. Make sure it is off in the Tailscale app settings.)" ;;
+      tailscale_start_on_login_is_off \
+        || echo "         (Start on Login may be on. Turn it off in the Tailscale app settings.)" ;;
   esac
 }
 
