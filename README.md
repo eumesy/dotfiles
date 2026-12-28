@@ -2,6 +2,26 @@
 
 Mac のセットアップを 1 コマンドで再現するためのリポジトリ。
 
+## アプリ一覧
+
+`login` = ログイン時に起動、`dock` = Dock に追加、`settings` = repo で管理している設定。編集方法は「アプリごとの設定（APPS.tsv）」節を参照。
+
+<!-- APPS:BEGIN 自動生成: scripts/gen-readme.sh。手で編集しない -->
+
+| app | login | dock | settings | note |
+|---|:-:|:-:|---|---|
+| Raycast | yes |  |  | ランチャー兼ウィンドウ配置。アプリ内の Launch at login はオフにする（二重起動を防ぐ） |
+| Ghostty |  | yes | [`ghostty/config`](ghostty/config) | ターミナル |
+| cmux |  |  | [`cmux/cmux.json`](cmux/cmux.json)<br>[`ghostty/config`](ghostty/config) | AI エージェント並走用ターミナル。見た目は Ghostty と共通 |
+| iTerm |  |  | [`iterm2/profiles.json`](iterm2/profiles.json) | ターミナル |
+| Visual Studio Code |  |  | [`vscode/settings.json`](vscode/settings.json)<br>[`vscode/keybindings.json`](vscode/keybindings.json)<br>[`vscode/extensions`](vscode/extensions) | 普段の同期は Settings Sync が主 |
+| Claude |  |  | [`install.sh`](install.sh) | ダークモードのみ設定（設定ファイルに秘密情報が同居するため repo に置かない） |
+| Karabiner-Elements |  | yes |  | キー remap。設定は repo 未管理 |
+| ChatGPT |  |  |  |  |
+| Obsidian |  |  |  |  |
+
+<!-- APPS:END -->
+
 ## 新しい Mac での手順
 
 ```sh
@@ -23,9 +43,9 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 ### install.sh 完了後の手動ステップ
 
-ログイン資格情報は端末ローカルに保存され、この repo では同期されないため、各端末で初回に一度だけ次を実施する。手順の実体は [`MANUAL_STEPS.tsv`](MANUAL_STEPS.tsv)（SSOT）で、下記リストと install.sh の完了メッセージはどちらもそこから生成しているため二重管理にならない（下記は手で編集せず、TSV を直して [`scripts/gen-manual-steps.sh`](scripts/gen-manual-steps.sh) で再生成する。pre-commit hook が同期を検査する）。
+ログイン資格情報は端末ローカルに保存され、この repo では同期されないため、各端末で初回に一度だけ次を実施する。手順の実体は [`MANUAL_STEPS.tsv`](MANUAL_STEPS.tsv)（SSOT）で、下記リストと install.sh の完了メッセージはどちらもそこから生成しているため二重管理にならない（下記は手で編集せず、TSV を直して [`scripts/gen-readme.sh`](scripts/gen-readme.sh) で再生成する。pre-commit hook が同期を検査する）。
 
-<!-- MANUAL_STEPS:BEGIN 自動生成: scripts/gen-manual-steps.sh。手で編集しない -->
+<!-- MANUAL_STEPS:BEGIN 自動生成: scripts/gen-readme.sh。手で編集しない -->
 
 1. VS Code で Settings Sync にログイン（詳細: 本 README「VS Code 設定の管理方針」節）
 2. gh auth login（詳細: 本 README「git」節）
@@ -34,7 +54,7 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 5. Overleaf を clone: git clone https://git.overleaf.com/<projectId>（詳細: 本 README「LaTeX 執筆環境」節）
 6. Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark（詳細: 本 README「Claude Code グローバル設定」節）
 7. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う
-8. Raycast を初回起動し、初期設定とアクセシビリティの許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は install.sh の LaunchAgent が担う）
+8. Raycast を初回起動し、初期設定とアクセシビリティの許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）
 
 <!-- MANUAL_STEPS:END -->
 
@@ -67,6 +87,14 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
   ```
 
   （eumesy/claude は install.sh 内の `ghq get -u` が pull を兼ねる。`--autostash` は未 commit 差分があると素の pull --rebase が失敗するため）
+
+## アプリごとの設定（APPS.tsv）
+
+[`APPS.tsv`](APPS.tsv) は冒頭「アプリ一覧」の表の生成元で、編集したら [`scripts/gen-readme.sh`](scripts/gen-readme.sh) で表を再生成する（忘れると pre-commit hook が止める）。`login` 列と `dock` 列は実際の設定元でもある。値は `yes` か `-`。`settings` 列は repo 内の設定ファイルの場所を示すだけで、symlink の作成などは [`install.sh`](install.sh) が行う。
+
+- **ログイン時に起動するアプリの増減**: `login` 列を変えるだけでよく、次回ログインから効く。1 つの LaunchAgent が [`scripts/dotfiles-login-apps.sh`](scripts/dotfiles-login-apps.sh) でまとめて開くため、システム設定のログイン項目には `dotfiles-login-apps.sh` が 1 件だけ出る。アプリ側の Launch at login はオフにする（二重起動を防ぐ）。
+- **Dock への追加**: `dock` 列を `yes` にして各端末で install.sh を再実行する（この変更だけでは再実行の通知は出ない）。`-` に戻しても Dock からは消えないので、手で外す。
+- **アプリの追加**: インストールは [`Brewfile`](Brewfile)、それ以外は APPS.tsv に 1 行足す。`app` 列は `/Applications` 内の名前（`.app` を除く）と一致させる。
 
 ## VS Code 設定の管理方針
 

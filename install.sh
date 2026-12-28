@@ -15,6 +15,17 @@ set -euo pipefail
 # スクリプト自身が置かれているディレクトリ（= dotfiles リポジトリ）に移動
 cd "$(dirname "$0")"
 
+# macos/<label>.plist（ひな形）の __HOME__ を実パスに置換し、~/Library/LaunchAgents に配置する。
+# launchd は $HOME を展開せず、symlink の plist は読まれないことがあるため、実体を生成する。
+# 毎回上書きするので冪等。検証を通ってから書き込み、生成失敗で既存の plist を壊さない
+place_launch_agent() { # $1: label
+  local plist
+  plist="$(sed "s|__HOME__|$HOME|g" "macos/$1.plist")"
+  printf '%s\n' "$plist" | plutil -lint -s -
+  mkdir -p "$HOME/Library/LaunchAgents"
+  printf '%s\n' "$plist" > "$HOME/Library/LaunchAgents/$1.plist"
+}
+
 # ---- 1. Homebrew ----
 if ! command -v brew >/dev/null 2>&1; then
   echo "==> Installing Homebrew..."
@@ -164,18 +175,20 @@ if [ -f "$HOME/.config/ghostty/config" ] && [ ! -L "$HOME/.config/ghostty/config
 fi
 ln -sfn "$PWD/ghostty/config" "$HOME/.config/ghostty/config"
 
-# ---- 12. Dock に Ghostty / Karabiner-Elements を追加（dockutil、既にあれば何もしない）----
+# ---- 12. Dock にアプリを追加（対象は APPS.tsv の dock 列。既にあれば何もしない）----
 # app 不在時は dockutil --add の失敗が set -e でスクリプト全体を止めるため、
 # 存在を確認してから追加する（無ければ警告してスキップ）
 if command -v dockutil >/dev/null 2>&1; then
-  for app in /Applications/Ghostty.app /Applications/Karabiner-Elements.app; do
-    label="$(basename "$app" .app)"
+  dock_apps="$(awk -F'\t' '$3 == "yes" { print $1 }' APPS.tsv)"
+  while IFS= read -r label; do
+    [ -n "$label" ] || continue
+    app="/Applications/$label.app"
     if [ -d "$app" ]; then
-      dockutil --find "$label" >/dev/null 2>&1 || dockutil --add "$app"
+      dockutil --find "$app" >/dev/null 2>&1 || dockutil --add "$app"
     else
       echo "==> $app が無いため Dock 追加をスキップ（brew bundle 失敗?）"
     fi
-  done
+  done <<< "$dock_apps"
 fi
 
 # ---- 13. 自作 VS Code 拡張を symlink（.tex を開くと数式プレビュー自動起動）----
@@ -194,17 +207,11 @@ defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "dotfiles-d
 
 # ---- 15. 自動同期 LaunchAgent（1 時間ごとに dotfiles / claude repo を pull）----
 # 実体は scripts/dotfiles-auto-sync.sh（README「複数 Mac での運用」参照）。
-# plist はひな形で、launchd が $HOME を展開しないため __HOME__ を実パスに置換して配置する
-# （毎回ひな形から上書き生成するので冪等。生成失敗で既存の plist を壊さないよう、
-# 検証を通ってから書き込む）。
 # scripts/auto-sync.sh は旧名の互換 symlink。旧 plist を登録済みの端末が、install.sh を
 # 再実行するまで同期を続けられるように残している（全端末で再実行したら削除してよい）
 # 登録は legacy な load/unload でなく bootstrap/bootout を使う（bootout → bootstrap で冪等）。
 # GUI セッション外（ssh 等）だと bootstrap は失敗しうるので、install.sh 全体は止めず警告に留める
-mkdir -p "$HOME/Library/LaunchAgents"
-auto_sync_plist="$(sed "s|__HOME__|$HOME|g" macos/com.eumesy.dotfiles-auto-sync.plist)"
-printf '%s\n' "$auto_sync_plist" | plutil -lint -s -
-printf '%s\n' "$auto_sync_plist" > "$HOME/Library/LaunchAgents/com.eumesy.dotfiles-auto-sync.plist"
+place_launch_agent com.eumesy.dotfiles-auto-sync
 launchctl bootout "gui/$(id -u)/com.eumesy.dotfiles-auto-sync" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.eumesy.dotfiles-auto-sync.plist" \
   || echo "==> LaunchAgent の登録に失敗（GUI セッション外?）。自動同期は停止したままなので、ログイン後に install.sh を再実行してください"
@@ -249,15 +256,15 @@ for f in bin/*; do
   ln -sfn "$PWD/$f" "$HOME/.local/bin/$name"
 done
 
-# ---- 19. Raycast をログイン時に自動起動する LaunchAgent ----
-# Raycast 内蔵の Launch at login は外部から設定する公開手段が見当たらず、System Events での
-# ログイン項目追加は Automation の許可ダイアログが要る。そこで、ファイル配置だけで済む LaunchAgent を使う。
-# ※ 内蔵の Launch at login はオフのままにする（併用すると二重に open され、窓が開きうる）
-# ~/Library/LaunchAgents の plist は次回ログイン時に自動で読まれるので、ステップ 15 と違い
-# bootstrap はしない（RunAtLoad が即発火し、再実行のたびに起動中の Raycast の窓が開きうるため）
-mkdir -p "$HOME/Library/LaunchAgents"
-cp macos/com.eumesy.raycast-at-login.plist "$HOME/Library/LaunchAgents/"
-echo "==> Raycast will start automatically from the next login"
+# ---- 19. ログイン時にアプリを起動する LaunchAgent（対象は APPS.tsv の login 列）----
+# LaunchAgent は 1 つだけで、ログインのたびに APPS.tsv を読む。対象の増減に install.sh の再実行は不要。
+# アプリ内蔵の Launch at login は、外部から設定する公開手段が無いことが多く（Raycast 等）、System Events
+# でのログイン項目追加は Automation の許可ダイアログが要るため、ファイル配置だけで済むこの方式を使う。
+# 次回ログイン時に自動で読まれるので bootstrap はしない（RunAtLoad が即発火し、再実行のたびに
+# 起動中のアプリの窓が開きうるため）
+place_launch_agent com.eumesy.dotfiles-login-apps
+# 旧方式（Raycast 専用の LaunchAgent）を撤去する。残っていると二重に起動される
+rm -f "$HOME/Library/LaunchAgents/com.eumesy.raycast-at-login.plist"
 
 echo ""
 echo "done. 残りの手動ステップ（詳細は README の該当節。資格情報は端末ローカルで repo 非同期）:"

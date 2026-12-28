@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- ログイン時に APPS.tsv の login 列が yes のアプリを開く（ひな形。install.sh が実パスを埋めて配置する）。
+	     KeepAlive は付けない: 手動で終了したアプリを勝手に再起動しないため -->
+	<key>Label</key>
+	<string>com.eumesy.dotfiles-login-apps</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__HOME__/ghq/github.com/eumesy/dotfiles/scripts/dotfiles-login-apps.sh</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/Library/Logs/com.eumesy.dotfiles-login-apps.log</string>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>
