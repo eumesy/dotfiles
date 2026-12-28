@@ -1,14 +1,14 @@
 app	login	dock	settings	note
-Raycast	yes	-	-	ランチャー兼ウィンドウ配置。アプリ内の Launch at login はオフにする（二重起動を防ぐ）
+Raycast	yes	-	-	ランチャー兼ウィンドウ配置. アプリ内の Launch at login はオフ（二重起動の防止）
 Ghostty	-	yes	ghostty/config TERMINAL_APPEARANCE.conf	ターミナル
 cmux	-	-	cmux/cmux.json ghostty/config TERMINAL_APPEARANCE.conf	AI エージェント並走用ターミナル
-Rex	yes	yes	scripts/rex-appearance.sh TERMINAL_APPEARANCE.conf	端末マルチプレクサ。キーは Rex の初期設定のまま。アプリ内の Open Rex at login はオフにする（二重起動を防ぐ）
-Orca	yes	yes	-	AI エージェントを worktree ごとに並走させるアプリ
+Rex	yes	yes	scripts/rex-appearance.sh TERMINAL_APPEARANCE.conf	端末マルチプレクサ. キーは初期設定のまま. アプリ内の Open Rex at login はオフ（二重起動の防止）
+Orca	yes	yes	-	AI エージェントを worktree ごとに並走
 iTerm	-	-	iterm2/profiles.json TERMINAL_APPEARANCE.conf	ターミナル
-Visual Studio Code	-	-	vscode/settings.json vscode/keybindings.json vscode/extensions	普段の同期は Settings Sync が主
-Claude	-	-	install.sh	ダークモードだけを設定
-Karabiner-Elements	-	yes	karabiner	キー remap（Emacs 風キーバインド、左右 Command 単体で英数 / かな など）
-Tailscale	yes	-	-	自分の端末同士をつなぐ VPN。アプリ内の Start on Login はオフにする（二重起動を防ぐ）
+Visual Studio Code	-	-	vscode/settings.json vscode/keybindings.json vscode/extensions	同期は Settings Sync が主
+Claude	-	-	install.sh	ダークモードだけ設定
+Karabiner-Elements	-	yes	karabiner	キー remap（Emacs 風、左右 Command 単体で英数 / かな など）
+Tailscale	yes	-	-	自分の端末同士をつなぐ VPN. アプリ内の Start on Login はオフ（二重起動の防止）
 ChatGPT	-	-	-	-
 Obsidian	-	-	-	-
 Screen Sharing	-	yes	-	macOS 標準の画面共有
