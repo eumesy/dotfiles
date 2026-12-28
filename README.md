@@ -55,10 +55,11 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 6. Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark（詳細: 本 README「Claude Code グローバル設定」節）
 7. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う
 8. Raycast を初回起動し、初期設定とアクセシビリティの許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）
+9. 任意・Mac 2 台を有線で直結して画面共有を使う場合のみ: macos/ethernet-direct.md の手順で設定
 
 <!-- MANUAL_STEPS:END -->
 
-各ステップの背景・詳細は本 README の該当節（VS Code / Claude Code / Codex / LaTeX 等）を参照。
+各ステップの背景・詳細は本 README の該当節（VS Code / Claude Code / Codex / LaTeX 等）を参照。Mac 2 台の有線直結（任意）の手順は [`macos/ethernet-direct.md`](macos/ethernet-direct.md) にある。
 
 ## 複数 Mac での運用（変更の同期）
 
