@@ -20,6 +20,7 @@ cask "codex"    # OpenAI Codex CLI（cask 配布の CLI。Claude Code から検�
 cask "chatgpt"  # ChatGPT.app（OpenAI 公式デスクトップ版）。auto_updates の GUI cask なので版更新はアプリ自己更新に任せ、brew は宣言・初回 install のみ担う
 cask "raycast"  # ランチャー兼ウィンドウ配置（画面分割）
 cask "karabiner-elements"  # キーボードカスタマイズ（キー remap）
+cask "tailscale-app"  # Tailscale（WireGuard ベースの VPN。自分の端末同士を外出先からもつなぐ）。GUI と CLI を含む
 cask "obsidian"  # App に加え CLI（/opt/homebrew/bin/obsidian → app 内 obsidian-cli）も入る。auto_updates なので版更新はアプリ自己更新に任せ、brew は宣言・初回 install のみ担う
 
 # Fonts

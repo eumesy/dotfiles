@@ -8,7 +8,7 @@
 #   scripts/setup-steps.sh --status  # 完了状況の一覧だけを表示
 # 端末以外から実行されたとき（stdin / stdout が端末でない）は --status と同じ動作になる。
 #
-# 依存: bash 3.2 以降・sqlite3・defaults・systemextensionsctl・open（いずれも macOS 標準）
+# 依存: bash 3.2 以降・sqlite3・defaults・systemextensionsctl・plutil・perl・open（いずれも macOS 標準）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # 新しい Mac では zshrc がまだ読まれておらず、claude / codex に PATH が通っていないことがある
@@ -16,6 +16,8 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 
 VSCODE_STATE="$HOME/Library/Application Support/Code/User/globalStorage/state.vscdb"
 KARABINER_DRIVER=org.pqrs.Karabiner-DriverKit-VirtualHIDDevice
+TAILSCALE_CLI=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+TAILSCALE_TIMEOUT=10  # 秒
 
 # ---- ステップごとの処理 ----
 # check_<id>: 完了なら 0（出力は捨てられる）。start_<id>: 人の操作が要るところまで進める。
@@ -46,7 +48,35 @@ start_karabiner() { open_app "Karabiner-Elements"; }
 check_raycast() { [ "$(defaults read com.raycast.macos onboardingCompleted)" = 1 ]; }
 start_raycast() { open_app "Raycast"; }
 
+# ログイン済みなら、VPN を一時的に切っていても（Stopped）完了とみなす。
+# 新しい Mac には tailscale コマンドがまだ無いことがあるので、アプリ内の実体を呼ぶ。GUI と兼用の
+# 実行ファイルなので、TAILSCALE_BE_CLI=1 で CLI として動かす。応答が無ければ打ち切って未完了とみなす
+check_tailscale() {
+  local state
+  state="$(TAILSCALE_BE_CLI=1 with_timeout "$TAILSCALE_TIMEOUT" "$TAILSCALE_CLI" status --json --peers=false \
+    | plutil -extract BackendState raw -o - -)" || return 1
+  case "$state" in Running|Starting|Stopped) return 0 ;; *) return 1 ;; esac
+}
+start_tailscale() { open_app "Tailscale"; }
+
+# コマンドの置き場所や中身はアプリの版で変わりうるので、install.sh では作らず、アプリの設定画面に任せる
+check_tailscale_cli() { command -v tailscale; }
+start_tailscale_cli() { open_app "Tailscale"; }
+
 # ---- 共通処理 ----
+
+# macOS には timeout コマンドが無い。SIGALRM を無視するプログラムもあるので、親から KILL で止める
+with_timeout() { # $1: 秒数  $2...: コマンド
+  perl -e '
+    my $sec = shift;
+    my $pid = fork // exit 1;
+    if (!$pid) { exec @ARGV; exit 127 }
+    $SIG{ALRM} = sub { kill "KILL", $pid };
+    alarm $sec;
+    waitpid $pid, 0;
+    exit($? == 0 ? 0 : 1);
+  ' "$@"
+}
 
 open_app() { # $1: アプリ名
   open -a "$1" || return 1
@@ -62,6 +92,8 @@ print_done() { # $1: id  $2: title
   case "$1" in
     karabiner|raycast)
       echo "         (Cannot verify System & App Protection Override. If the app does not work, check it in System Settings.)" ;;
+    tailscale)
+      echo "         (Cannot verify Start on Login. Make sure it is off in the Tailscale app settings.)" ;;
   esac
 }
 

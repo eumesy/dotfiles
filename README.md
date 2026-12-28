@@ -17,6 +17,7 @@ Mac のセットアップを 1 コマンドで再現するためのリポジト�
 | Visual Studio Code |  |  | [`vscode/settings.json`](vscode/settings.json)<br>[`vscode/keybindings.json`](vscode/keybindings.json)<br>[`vscode/extensions`](vscode/extensions) | 普段の同期は Settings Sync が主 |
 | Claude |  |  | [`install.sh`](install.sh) | ダークモードのみ設定（設定ファイルに秘密情報が同居するため repo に置かない） |
 | Karabiner-Elements |  | yes | [`karabiner`](karabiner) | キー remap（Emacs 風キーバインド、左右 Command 単体で英数 / かな など） |
+| Tailscale | yes |  |  | 自分の端末同士をつなぐ VPN。アプリ内の Start on Login はオフにする（二重起動を防ぐ） |
 | ChatGPT |  |  |  |  |
 | Obsidian |  |  |  |  |
 | Screen Sharing |  | yes |  | macOS 標準の画面共有 |
@@ -49,7 +50,7 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 ### install.sh 完了後の手動ステップ
 
-install.sh は最後に、まだ済んでいないものだけを順に案内する。ログインコマンドやアプリは自動で開くので、人が行うのはブラウザでの承認や権限の許可だけ。後回しにした分は、次のコマンドで続きから再開できる（`--status` を付けると完了状況だけを表示する）。Karabiner-Elements と Raycast の権限は自動で確認できないので、許可し忘れていても完了と表示される。
+install.sh は最後に、まだ済んでいないものだけを順に案内する。ログインコマンドやアプリは自動で開くので、人が行うのはブラウザでの承認や権限の許可だけ。後回しにした分は、次のコマンドで続きから再開できる（`--status` を付けると完了状況だけを表示する）。Karabiner-Elements と Raycast の権限は自動で確認できないので、許可し忘れていても完了と表示される。Tailscale の Start on Login も同様。
 
 ```sh
 ~/dotfiles/scripts/setup-steps.sh
@@ -64,6 +65,8 @@ install.sh は最後に、まだ済んでいないものだけを順に案内す
 3. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in を押し、GitHub アカウントでログインする。手元とクラウドの設定のどちらを使うか聞かれたら、クラウド側（Replace Local）を選ぶ
 4. **Karabiner-Elements を許可する**: アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認する。続けて Privacy & Security → System & App Protection Override（macOS 26 以前は Accessibility）で Karabiner-Core-Service をオンにする。一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ
 5. **Raycast の初期設定**: アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）
+6. **Tailscale にログイン**: アプリの案内に従い、System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオンにし、Touch ID かパスワードで認証して Done を押す（macOS 14 以前は Privacy & Security で Allow を押して認証する）。VPN 構成の追加を求められたら Allow を押す。続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認する（他の端末と同じアカウントを使う）。最後にアプリの設定で Start on Login をオフにする（自動起動は repo 側で設定済み）
+7. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration を開き、画面の案内に従って追加する（管理者の認証を求められたら承認する）
 
 <!-- MANUAL_STEPS:END -->
 
