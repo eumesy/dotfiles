@@ -15,6 +15,7 @@ Mac のセットアップを 1 コマンドで再現.
 | cmux |  |  | [`cmux/cmux.json`](cmux/cmux.json)<br>[`ghostty/config`](ghostty/config)<br>[`TERMINAL_APPEARANCE.conf`](TERMINAL_APPEARANCE.conf) | AI エージェント並走用ターミナル |
 | Rex | yes | yes | [`scripts/rex-appearance.sh`](scripts/rex-appearance.sh)<br>[`TERMINAL_APPEARANCE.conf`](TERMINAL_APPEARANCE.conf) | 端末マルチプレクサ. キーは初期設定のまま. アプリ内の Open Rex at login はオフ（二重起動の防止） |
 | Orca | yes | yes |  | AI エージェントを worktree ごとに並走 |
+| Google Chrome | yes | yes |  | Web ブラウザ |
 | iTerm |  |  | [`iterm2/profiles.json`](iterm2/profiles.json)<br>[`TERMINAL_APPEARANCE.conf`](TERMINAL_APPEARANCE.conf) | ターミナル |
 | Visual Studio Code |  |  | [`vscode/settings.json`](vscode/settings.json)<br>[`vscode/keybindings.json`](vscode/keybindings.json)<br>[`vscode/extensions`](vscode/extensions) | 同期は Settings Sync が主 |
 | Claude |  |  | [`install.sh`](install.sh) | ダークモードだけ設定 |

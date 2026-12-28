@@ -11,6 +11,7 @@ brew "starship"  # モダンなプロンプト（空行区切り＋色付き ❯
 brew "git-split-diffs" # git diff/show を GitHub 風 side-by-side でハイライト表示（install.sh で core.pager に設定）
 
 # Apps
+cask "google-chrome"  # Web ブラウザ（Overleaf のコメント書き出し用拡張など）
 cask "visual-studio-code"
 cask "iterm2"
 cask "ghostty"  # ターミナル（GPU 描画・Claude Code の Shift+Enter/通知に無設定で対応）
