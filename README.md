@@ -58,8 +58,8 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 3. codex login（詳細: 本 README「OpenAI Codex CLI（検証用 agent）」節）
 4. Overleaf を clone: git clone https://git.overleaf.com/<projectId>（詳細: 本 README「LaTeX 執筆環境」節）
 5. Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark（詳細: 本 README「Claude Code グローバル設定」節）
-6. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ（詳細: 本 README「Karabiner-Elements 設定」節）
-7. Raycast を初回起動し、初期設定とアクセシビリティの許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）
+6. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と、Karabiner-Core-Service への System & App Protection Override（macOS 26 以前の Accessibility）の許可を行う。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ（詳細: 本 README「Karabiner-Elements 設定」節）
+7. Raycast を初回起動し、初期設定と System & App Protection Override（macOS 26 以前の Accessibility）の許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）
 8. 任意・Mac 2 台を有線で直結して画面共有を使う場合のみ: macos/ethernet-direct.md の手順で設定
 
 <!-- MANUAL_STEPS:END -->
@@ -121,6 +121,7 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 ## Karabiner-Elements 設定
 
+- **権限は、システム設定 → Privacy & Security → System & App Protection Override（システムとアプリの保護の上書き）で Karabiner-Core-Service を許可する。** macOS 27.0〜27.2 では Device Control and Data Access、26 以前では Accessibility という名称だった。27.3 以降の Accessibility は支援技術アプリ専用の別の一覧なので使わない。一覧に Karabiner-Core-Service が無ければ、`+` から `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する（ファイル選択画面で Cmd+Shift+G を押すとパスを入力できる）。
 - **キーボードの種類は、物理 US 配列のキーボードなら ANSI を選ぶ**（初回起動時の「Please select the keyboard type you'd like to use」、または設定の Virtual Keyboard）。決めるのは物理キーの配列であって、入力ソースではない。日本語をかな漢字変換で打つ場合も、英文と頻繁に切り替える場合も ANSI のままでよい。JIS を選ぶと `@` や `[` などの記号が刻印とずれる。この選択も `karabiner.json` に保存され、全 Mac で共有される（現在は ANSI）。
 - `~/.config/karabiner` は [`karabiner/`](karabiner/) への symlink（install.sh が作成）。ファイル単体ではなくディレクトリごと張るのは、`karabiner.json` 単体の symlink だと Karabiner が変更を検知できないため。
 - Karabiner の設定画面での変更は repo の差分として現れるので、commit & push する。Karabiner が自動で作るバックアップ（`automatic_backups/`）は git 管理しない。
