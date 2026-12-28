@@ -375,6 +375,22 @@ if [ ! "$KARABINER_DIR" -ef "$PWD/karabiner" ]; then  # -ef: 実体が同じか�
   fi
 fi
 
+# ---- 21. Codex に Rex の agent integration（skill と hook）を入れ、hook を承認する ----
+# Rex の中で起動した Codex に、自分のペインと rex の使い方を伝え、セッション名を付けさせる。
+# 置き場所（~/.agents/skills/rex・~/.codex/hooks.json）は repo で管理していないので、端末ごとに生成する。
+# setup は再実行しても同じ結果になり、Rex の更新で中身が変わっていれば更新する。
+# Claude Code 側は eumesy/claude に commit 済みで、ステップ 7 の symlink で届く（--agent claude を足すと
+# symlink 越しに repo を書き換えるので足さない）。承認の仕組みと対象の限定はスクリプトのコメント参照
+if command -v rex >/dev/null 2>&1 && command -v codex >/dev/null 2>&1; then
+  # 失敗の理由（同名の skill との競合など）は標準出力にも出るので、失敗したときだけ表示する
+  if ! rex_setup="$(rex --autostart=false skill setup --agent codex --session-naming 2>&1)"; then
+    printf '%s\n' "$rex_setup"
+    echo "==> Failed to set up the Rex integration for Codex. Fix the problem above and re-run install.sh"
+  elif ! scripts/codex-trust-rex-hook.py; then
+    echo "==> Could not approve the Rex hook for Codex. Start codex, run /hooks, and approve the Rex hook there"
+  fi
+fi
+
 echo ""
 echo "done."
 echo ""

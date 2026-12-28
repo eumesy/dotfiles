@@ -152,7 +152,8 @@ Claude Code が作った成果物を、別の会社のモデルにレビュー�
 - **ログイン**: 端末ごとに一度、`codex login` を実行し、ブラウザで ChatGPT のアカウント（有料プラン）で承認する。
 - **導入と更新**: install.sh が導入する。自動では更新されないので、`brew upgrade --cask codex` で更新する。
 - **秘密情報**: `~/.codex/auth.json` はパスワードと同じ扱いにし、この repo にも eumesy/claude にも入れない。新しい Mac にはコピーせず、`codex login` をやり直す。API キーは使わない（ChatGPT のプランで足りる）。必要になった場合も、repo の外のファイルか macOS Keychain に置く。
-- **設定**: `~/.codex/config.toml` は repo で管理していない（既定のまま使う）。
+- **設定**: `~/.codex/config.toml` は repo で管理していない。
+- **Rex との連携**: Rex の中で起動した Codex が Rex のタブやペインを操作できるよう、install.sh が設定し、hook の承認まで済ませる。承認に失敗したと表示されたら、`codex` を起動して `/hooks` を開き、Rex の hook の内容を確かめて承認する。
 
 ## Google Antigravity CLI（Gemini）
 
