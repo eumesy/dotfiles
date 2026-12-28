@@ -72,12 +72,30 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
 3. **Codex にログイン**: ブラウザで ChatGPT のアカウント（有料プラン）で承認. 手動: `codex login`
 4. **Antigravity CLI（Gemini）にログイン**: ブラウザで Google アカウントで承認. 手動: `agy login`
 5. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in → GitHub アカウントでログイン. 手元とクラウドのどちらを使うか聞かれたらクラウド側（Replace Local）
-6. **Karabiner-Elements を許可する**: アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認. 続けて System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオン. 一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加. キーボードの種類は、物理 US 配列なら ANSI
-7. **Raycast の初期設定**: アプリの案内を最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオン（ウィンドウ配置に必要）. Launch at login はオフ（自動起動は設定済み）
-8. **Tailscale にログイン**: System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオン → Touch ID かパスワードで認証 → Done（macOS 14 以前は Privacy & Security で Allow → 認証）. VPN 構成の追加を求められたら Allow. 続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認（他の端末と同じアカウント）. 最後にアプリの設定で Start on Login をオフ（自動起動は設定済み）
+6. **Karabiner-Elements を許可する**: アプリの案内に従って許可
+    1. System Settings でドライバ（システム機能拡張）を承認
+    2. System Settings → Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオン
+    3. 一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加
+    4. キーボードの種類を聞かれたら、物理 US 配列なら ANSI
+7. **Raycast の初期設定**: 初期設定と権限の許可
+    1. アプリの案内を最後まで進める
+    2. System Settings → Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオン（ウィンドウ配置に必要）
+    3. Launch at login をオフ（自動起動は設定済み）
+8. **Tailscale にログイン**: アプリの案内に従って許可し、ログイン
+    1. System Settings → General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオン → Touch ID かパスワードで認証 → Done（macOS 14 以前は Privacy & Security で Allow → 認証）
+    2. VPN 構成の追加を求められたら Allow
+    3. メニューバーの Tailscale アイコンからログインし、ブラウザで承認（他の端末と同じアカウント）
+    4. アプリの設定で Start on Login をオフ（自動起動は設定済み）
 9. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration で、画面の案内に従って追加（管理者の認証を求められたら承認）
-10. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: Tailscale に接続した状態で行う（切断中は完了と判定されない）. 知られたくない端末名があれば、先に Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名（端末名と tailnet の DNS 名が公開台帳に載るため）. DNS ページ（<https://console.tailscale.com/admin/dns>）で MagicDNS を Enable（有効ならそのまま）→ HTTPS Certificates の Enable HTTPS → 公開台帳に載ることに同意. tailnet 全体の設定なので 1 台で済む
-11. **Rex に端末共通の見た目を反映する**: Rex が開くので、初回の案内が出たら最後まで進める. Rex の設定（`Cmd+,`）→ General の Remote Control をオン → 端末で Enter → フォント・ダーク固定・配色が自動で設定される. 続けて Remote Control をオフ（オンの間は他のプログラムからも操作できるため）、Open Rex at login もオフ（自動起動は設定済み）→ 端末で Enter. 手動: `~/dotfiles/scripts/rex-appearance.sh apply`
+10. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: tailnet 全体の設定なので 1 台で済む. Tailscale に接続した状態で行う（切断中は完了と判定されない）
+    1. 知られたくない端末名があれば、Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名（端末名と tailnet の DNS 名が公開台帳に載るため）
+    2. DNS ページ（<https://console.tailscale.com/admin/dns>）で MagicDNS を Enable（有効ならそのまま）
+    3. 同じページの HTTPS Certificates で Enable HTTPS → 公開台帳に載ることに同意
+11. **Rex に端末共通の見た目を反映する**: フォント・ダーク固定・配色を自動で設定. 手動: `~/dotfiles/scripts/rex-appearance.sh apply`
+    1. Rex が開く. 初回の案内が出たら最後まで進める
+    2. Rex の設定（`Cmd+,`）→ General の Remote Control をオン → 端末で Enter → `Applied font, dark mode and theme.` と出るまで待つ
+    3. Remote Control をオフ（オンの間は他のプログラムからも操作できるため）
+    4. Open Rex at login をオフ（自動起動は設定済み）→ 端末で Enter
 
 <!-- MANUAL_STEPS:END -->
 

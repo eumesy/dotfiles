@@ -33,11 +33,13 @@ render_apps() {
 }
 
 render_manual_steps() {
-  local n=0 id title how
-  while IFS=$'\t' read -r id title how || [ -n "$id" ]; do
+  local n=0 id title how substeps
+  while IFS=$'\t' read -r id title how substeps || [ -n "$id" ]; do
     case "$id" in ''|'#'*) continue ;; esac
     n=$((n + 1))
     printf '%d. **%s**: %s\n' "$n" "$title" "$how"
+    # 4 列目以降（TAB 区切りのまま入る）は小項目。字下げは、番号が 2 桁の項目でも入れ子になる 4 文字
+    [ -z "$substeps" ] || awk -F'\t' '{ for (i = 1; i <= NF; i++) printf "    %d. %s\n", i, $i }' <<< "$substeps"
   done < MANUAL_STEPS.tsv
 }
 

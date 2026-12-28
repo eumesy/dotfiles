@@ -6,17 +6,19 @@
 #   - README「install.sh 完了後の手動ステップ」節: scripts/gen-readme.sh が生成する
 # 編集したら scripts/gen-readme.sh で README を再生成する（pre-commit hook が同期を検査する）。
 #
-# 形式: TAB 区切り 3 列。# 始まりの行と空行は無視される。
-#   id  <TAB>  title  <TAB>  how（他の節を読まなくても終えられるように、手順をすべて書く）
+# 形式: TAB 区切り 3 列以上。# 始まりの行と空行は無視される。
+#   id  <TAB>  title  <TAB>  how  [<TAB>  操作 1  <TAB>  操作 2 ...]
+# how と操作は、合わせて読めば他の節を読まなくても終えられるように書く。操作が複数あるときは、how を概要にして
+# 4 列目以降に 1 列 1 操作で書く（README と端末の案内で、番号つきの小項目になる）。
 # id を足したら、scripts/setup-steps.sh に check_<id> と start_<id> を定義する（lint-install.sh が検査する）。
 hostname	Mac の名前を決める	端末で好きな名前（例: `studio`. 英数字とハイフンだけ）と Mac のパスワードを入力. コンピュータ名・`<名前>.local`・ホスト名がまとめて変わる. 手動・あとで変更: `~/dotfiles/scripts/set-hostname.sh`
 claude_login	Claude Code にログイン	ブラウザで Claude のアカウントで承認. 手動: `claude auth login`
 codex_login	Codex にログイン	ブラウザで ChatGPT のアカウント（有料プラン）で承認. 手動: `codex login`
 agy_login	Antigravity CLI（Gemini）にログイン	ブラウザで Google アカウントで承認. 手動: `agy login`
 vscode_sync	VS Code で Settings Sync を有効にする	VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in → GitHub アカウントでログイン. 手元とクラウドのどちらを使うか聞かれたらクラウド側（Replace Local）
-karabiner	Karabiner-Elements を許可する	アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認. 続けて System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオン. 一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加. キーボードの種類は、物理 US 配列なら ANSI
-raycast	Raycast の初期設定	アプリの案内を最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオン（ウィンドウ配置に必要）. Launch at login はオフ（自動起動は設定済み）
-tailscale	Tailscale にログイン	System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオン → Touch ID かパスワードで認証 → Done（macOS 14 以前は Privacy & Security で Allow → 認証）. VPN 構成の追加を求められたら Allow. 続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認（他の端末と同じアカウント）. 最後にアプリの設定で Start on Login をオフ（自動起動は設定済み）
+karabiner	Karabiner-Elements を許可する	アプリの案内に従って許可	System Settings でドライバ（システム機能拡張）を承認	System Settings → Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオン	一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加	キーボードの種類を聞かれたら、物理 US 配列なら ANSI
+raycast	Raycast の初期設定	初期設定と権限の許可	アプリの案内を最後まで進める	System Settings → Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオン（ウィンドウ配置に必要）	Launch at login をオフ（自動起動は設定済み）
+tailscale	Tailscale にログイン	アプリの案内に従って許可し、ログイン	System Settings → General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオン → Touch ID かパスワードで認証 → Done（macOS 14 以前は Privacy & Security で Allow → 認証）	VPN 構成の追加を求められたら Allow	メニューバーの Tailscale アイコンからログインし、ブラウザで承認（他の端末と同じアカウント）	アプリの設定で Start on Login をオフ（自動起動は設定済み）
 tailscale_cli	tailscale コマンドを端末で使えるようにする	Tailscale アプリの Settings → CLI integration で、画面の案内に従って追加（管理者の認証を求められたら承認）
-tailscale_dns	Tailscale の MagicDNS と HTTPS Certificates を有効にする	Tailscale に接続した状態で行う（切断中は完了と判定されない）. 知られたくない端末名があれば、先に Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名（端末名と tailnet の DNS 名が公開台帳に載るため）. DNS ページ（<https://console.tailscale.com/admin/dns>）で MagicDNS を Enable（有効ならそのまま）→ HTTPS Certificates の Enable HTTPS → 公開台帳に載ることに同意. tailnet 全体の設定なので 1 台で済む
-rex_appearance	Rex に端末共通の見た目を反映する	Rex が開くので、初回の案内が出たら最後まで進める. Rex の設定（`Cmd+,`）→ General の Remote Control をオン → 端末で Enter → フォント・ダーク固定・配色が自動で設定される. 続けて Remote Control をオフ（オンの間は他のプログラムからも操作できるため）、Open Rex at login もオフ（自動起動は設定済み）→ 端末で Enter. 手動: `~/dotfiles/scripts/rex-appearance.sh apply`
+tailscale_dns	Tailscale の MagicDNS と HTTPS Certificates を有効にする	tailnet 全体の設定なので 1 台で済む. Tailscale に接続した状態で行う（切断中は完了と判定されない）	知られたくない端末名があれば、Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名（端末名と tailnet の DNS 名が公開台帳に載るため）	DNS ページ（<https://console.tailscale.com/admin/dns>）で MagicDNS を Enable（有効ならそのまま）	同じページの HTTPS Certificates で Enable HTTPS → 公開台帳に載ることに同意
+rex_appearance	Rex に端末共通の見た目を反映する	フォント・ダーク固定・配色を自動で設定. 手動: `~/dotfiles/scripts/rex-appearance.sh apply`	Rex が開く. 初回の案内が出たら最後まで進める	Rex の設定（`Cmd+,`）→ General の Remote Control をオン → 端末で Enter → `Applied font, dark mode and theme.` と出るまで待つ	Remote Control をオフ（オンの間は他のプログラムからも操作できるため）	Open Rex at login をオフ（自動起動は設定済み）→ 端末で Enter

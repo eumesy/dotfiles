@@ -60,9 +60,11 @@ done
 check "APPS.tsv の settings 列のパスが repo に無い" "$missing"
 
 # MANUAL_STEPS.tsv: 列の欠けと、対応する関数の書き忘れを検出する
-check "MANUAL_STEPS.tsv は全行 3 列（id は英小文字・数字・_）で、空欄を作らない" \
+check "MANUAL_STEPS.tsv は全行 3 列以上（id は英小文字・数字・_）で、空欄を作らない" \
   "$(awk -F'\t' '/^#/ || $0 == "" { next }
-      NF != 3 || $1 !~ /^[a-z0-9_]+$/ || $2 == "" || $3 == "" { print NR ": " $0 }' MANUAL_STEPS.tsv || echo "cannot read MANUAL_STEPS.tsv")"
+      { bad = NF < 3 || $1 !~ /^[a-z0-9_]+$/
+      for (i = 1; i <= NF; i++) if ($i ~ /^[[:space:]]*$/) bad = 1
+      if (bad) print NR ": " $0 }' MANUAL_STEPS.tsv || echo "cannot read MANUAL_STEPS.tsv")"
 undefined=""
 for id in $(awk -F'\t' '!/^#/ && $0 != "" { print $1 }' MANUAL_STEPS.tsv); do
   for fn in "check_$id" "start_$id"; do

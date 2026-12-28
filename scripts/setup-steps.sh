@@ -139,13 +139,15 @@ if [ ! -t 0 ] || [ ! -t 1 ]; then mode=status; fi
 
 remaining=0
 # TSV は fd 3 から読む（stdin は、ログインコマンドや Enter 待ちが使うため）
-while IFS=$'\t' read -r id title how <&3 || [ -n "$id" ]; do
+while IFS=$'\t' read -r id title how substeps <&3 || [ -n "$id" ]; do
   case "$id" in ''|'#'*) continue ;; esac
   if is_done "$id"; then
     print_done "$id" "$title"
     continue
   fi
   printf '  [todo] %s\n         %s\n' "$title" "$how"
+  # 4 列目以降（TAB 区切りのまま入る）は、番号つきの小項目として出す
+  [ -z "$substeps" ] || awk -F'\t' '{ for (i = 1; i <= NF; i++) printf "         %d. %s\n", i, $i }' <<< "$substeps"
   if [ "$mode" = run ]; then
     printf '    Press Enter to start, or type s to skip: '
     read -r answer || answer=s
