@@ -249,6 +249,16 @@ for f in bin/*; do
   ln -sfn "$PWD/$f" "$HOME/.local/bin/$name"
 done
 
+# ---- 19. Raycast をログイン時に自動起動する LaunchAgent ----
+# Raycast 内蔵の Launch at login は外部から設定する公開手段が見当たらず、System Events での
+# ログイン項目追加は Automation の許可ダイアログが要る。そこで、ファイル配置だけで済む LaunchAgent を使う。
+# ※ 内蔵の Launch at login はオフのままにする（併用すると二重に open され、窓が開きうる）
+# ~/Library/LaunchAgents の plist は次回ログイン時に自動で読まれるので、ステップ 15 と違い
+# bootstrap はしない（RunAtLoad が即発火し、再実行のたびに起動中の Raycast の窓が開きうるため）
+mkdir -p "$HOME/Library/LaunchAgents"
+cp macos/com.eumesy.raycast-at-login.plist "$HOME/Library/LaunchAgents/"
+echo "==> Raycast will start automatically from the next login"
+
 echo ""
 echo "done. 残りの手動ステップ（詳細は README の該当節。資格情報は端末ローカルで repo 非同期）:"
 # 手順の実体は MANUAL_STEPS.tsv（SSOT）。README の該当節も同じ TSV から生成している。

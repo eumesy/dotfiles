@@ -18,6 +18,7 @@ cask "cmux"     # Ghostty ベースのターミナル。AI エージェント並
 cask "claude"   # Claude.app（Claude Code のデスクトップ版もこのアプリ。CLI は自己更新型のため install.sh で導入）
 cask "codex"    # OpenAI Codex CLI（cask 配布の CLI。Claude Code から検証用 agent として呼ぶ。導入・認証・秘密情報の扱いは README「OpenAI Codex CLI（検証用 agent）」参照）
 cask "chatgpt"  # ChatGPT.app（OpenAI 公式デスクトップ版）。auto_updates の GUI cask なので版更新はアプリ自己更新に任せ、brew は宣言・初回 install のみ担う
+cask "raycast"  # ランチャー兼ウィンドウ配置（画面分割）。ログイン時の自動起動は install.sh が設定
 cask "karabiner-elements"  # キーボードカスタマイズ（キー remap）。install.sh が Dock にも追加
 cask "obsidian"  # App に加え CLI（/opt/homebrew/bin/obsidian → app 内 obsidian-cli）も入る。auto_updates なので版更新はアプリ自己更新に任せ、brew は宣言・初回 install のみ担う
 
