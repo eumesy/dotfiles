@@ -1,67 +1,51 @@
 #!/usr/bin/env bash
 #
-# Rex（端末マルチプレクサ）の見た目を ghostty/config に合わせる。キーは Rex の初期設定のまま。
+# Rex（端末マルチプレクサ）の見た目を TERMINAL_APPEARANCE.conf（端末共通の preset）に合わせる。キーは Rex の初期設定のまま。
 #
 # 使い方:
 #   scripts/rex-appearance.sh apply    # フォント・ダーク固定・テーマを設定（Remote Control のオン・オフは人が行う）
 #   scripts/rex-appearance.sh check    # すべて適用済みで、Remote Control がオフなら 0（常時オンの運用は想定しない）
 #
 # 仕組み:
-#   - フォントとテーマの値は ghostty/config から読む（SSOT。1 キー 1 行の単純な値だけに対応）。
-#     テーマの色は Ghostty.app 同梱のファイルを Rex に取り込ませる。取り込みのたびに Rex のテーマが 1 つ
-#     増えるので、選択中のテーマが同じ名前なら取り込まない。
+#   - フォントと配色は scripts/terminal-appearance.py を通して preset から読む。配色は Ghostty のテーマ形式の
+#     一時ファイルにして Rex に取り込ませる（ファイル名が Rex でのテーマ名になる）。取り込みのたびに Rex の
+#     テーマが 1 つ増えるので、選択中のテーマが preset と同じ名前・配色なら取り込まない。
+#   - フォントサイズは反映しない（Rex の設定のまま）。
 #   - 見た目は Rex の init.lua では設定できない（キーなどの設定用）。apply は Rex の公式アクション（rex do）を使う。
 #     これは Rex の設定 Remote Control がオンの間しか受け付けられない。オンの間は他のプログラムからも Rex を
 #     操作できるため、自動では切り替えず、人が一時的にオンにして、終わったらオフに戻す。
 #   - 背景の透過は、内部キーを書いても効かなかったので設定しない（https://github.com/eumesy/dotfiles/issues/2）。
 #
-# 依存: Rex.app と rex（Brewfile の rex-app）、Ghostty.app、defaults・plutil・base64・open（macOS 標準）
+# 依存: Rex.app と rex（Brewfile の rex-app）、python3、defaults・plutil・base64・open（macOS 標準）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-GHOSTTY_CONFIG=ghostty/config
-GHOSTTY_THEMES=/Applications/Ghostty.app/Contents/Resources/ghostty/themes
 REX_DOMAIN=com.superlogical.rex
 CONNECT_TIMEOUT=20  # 秒。Rex の起動を待つ上限
+SAVE_TIMEOUT=5      # 秒。反映した設定を Rex が保存するまで待つ上限
 MAX_PROMPTS=3       # Remote Control の切り替えを確認できないときに、案内を繰り返す回数
 
-ghostty_value() { # $1: キー名
-  local value
-  value="$(sed -n "s/^$1[[:space:]]*=[[:space:]]*//p" "$GHOSTTY_CONFIG" | sed 's/[[:space:]]*$//')"
-  if [ -z "$value" ] || [ "$(wc -l <<< "$value")" -ne 1 ]; then
-    echo "rex-appearance: expected exactly one '$1' in $GHOSTTY_CONFIG" >&2
-    return 1
-  fi
-  printf '%s\n' "$value"
-}
+preset() { scripts/terminal-appearance.py "$@"; }
 
 rex_pref() { defaults read "$REX_DOMAIN" "$1" 2>/dev/null; } # $1: キー名
 
-# 選択中のダークテーマが、Ghostty から取り込んだ $1 なら 0
-theme_is() { # $1: テーマ名
-  local selected themes id i=0
+# 選択中のダークテーマが、preset と同じ名前・配色なら 0、違うか未設定なら 1、Rex の内部形式を読めなければ 2
+theme_is_applied() {
+  local selected themes
   selected="$(rex_pref Workspace.darkThemeID)" || return 1
   # 値は JSON を収めた data 型。plutil は data を base64 で出力する
   themes="$(defaults export "$REX_DOMAIN" - | plutil -extract 'Workspace\.customThemes' raw -o - - | base64 -D)" || return 1
-  while id="$(plutil -extract "$i.id" raw -o - - <<< "$themes" 2>/dev/null)"; do
-    if [ "$id" = "$selected" ]; then
-      [ "$(plutil -extract "$i.source.ghosttyFile.fileName" raw -o - - <<< "$themes" 2>/dev/null)" = "$1" ]
-      return
-    fi
-    i=$((i + 1))
-  done
-  return 1
+  preset rex-theme-check "$selected" <<< "$themes"
 }
 
 remote_control_is_on() { [ "$(rex_pref rex.client.remoteControl)" = 1 ]; }
 
 is_applied() {
-  local font theme
-  font="$(ghostty_value font-family)" || return 1
-  theme="$(ghostty_value theme)" || return 1
+  local font
+  font="$(preset get font-family)" || return 1
   [ "$(rex_pref Workspace.terminalFontName)" = "$font" ] || return 1
   [ "$(rex_pref Workspace.appearance)" = dark ] || return 1
-  theme_is "$theme"
+  theme_is_applied
 }
 
 # この Mac の Rex.app の client ID（同じサーバーに、スマートフォンなど他の端末の Rex もつながりうる）
@@ -111,20 +95,38 @@ warn_if_remote_control_is_on() {
   fi
 }
 
+# 反映した設定が保存され、読み戻せることを確かめる
+wait_until_applied() {
+  local i
+  for ((i = 0; i < SAVE_TIMEOUT; i++)); do
+    is_applied && return 0
+    sleep 1
+  done
+  echo "rex-appearance: the settings were sent to Rex, but could not be confirmed" >&2
+  return 1
+}
+
 apply() {
-  local font theme client
+  local font theme client theme_state=0
   trap warn_if_remote_control_is_on EXIT
   trap 'exit 130' INT
+  preset check >/dev/null  # preset の書き間違いや再生成忘れがあれば、Rex を操作する前に止める
+  tmpdir="$(mktemp -d)"  # EXIT trap から参照するので local にしない
+  trap 'rm -rf "$tmpdir"; warn_if_remote_control_is_on' EXIT
+  # 読めないまま進むと、実行のたびに同じテーマを取り込んでしまう
+  theme_is_applied || theme_state=$?
+  [ "$theme_state" -le 1 ] || exit 1
   if ! is_applied; then
-    font="$(ghostty_value font-family)"
-    theme="$(ghostty_value theme)"
-    [ -f "$GHOSTTY_THEMES/$theme" ] || { echo "rex-appearance: theme not found: $GHOSTTY_THEMES/$theme" >&2; exit 1; }
+    font="$(preset get font-family)"
+    theme="$tmpdir/$(preset get theme-name)"
+    preset theme > "$theme"
     open -a Rex
     ask_remote_control ON
     client="$(wait_for_client)"
     rex -C "$client" do client.setting.terminal.typography.font value="$font" >/dev/null
     rex -C "$client" do client.setting.interface.appearance.scheme value=dark >/dev/null
-    theme_is "$theme" || rex -C "$client" do client.theme.import path="$GHOSTTY_THEMES/$theme" >/dev/null
+    theme_is_applied || rex -C "$client" do client.theme.import path="$theme" >/dev/null
+    wait_until_applied
     echo "    Applied font, dark mode and theme."
   elif remote_control_is_on; then
     open -a Rex

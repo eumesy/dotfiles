@@ -277,7 +277,7 @@ ln -sfn "$PWD/vscode/extensions/latex-auto-mathpreview" \
         "$HOME/.vscode/extensions/eumesy.latex-auto-mathpreview-0.0.1"
 
 # ---- 14. iTerm2: Dynamic Profile を symlink し、デフォルトプロファイルに設定 ----
-# プロファイルの実体は iterm2/profiles.json（Nerd Font 指定など）。iTerm2 は
+# プロファイルの実体は iterm2/profiles.json（見た目は TERMINAL_APPEARANCE.conf から生成）。iTerm2 は
 # DynamicProfiles ディレクトリを監視するので、JSON の変更は起動中でも即時反映される。
 # ※ defaults write は iTerm2 起動中に実行すると終了時に上書きされうるため、
 #    iTerm2 を終了してから実行するのが安全

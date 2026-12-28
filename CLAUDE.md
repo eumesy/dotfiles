@@ -25,6 +25,11 @@
 - 編集したら `scripts/gen-readme.sh` で README の表を再生成する（pre-commit hook が同期を検査する）。
 - コメント行を入れず、全行を同じ列数にする（空欄は `-`）。GitHub 上でも表として表示される。
 
+## TERMINAL_APPEARANCE.conf
+
+- 端末（Ghostty・cmux・iTerm・Rex）の見た目はこのファイルだけを編集する。`ghostty/config` の BEGIN〜END の間と、`iterm2/profiles.json` のフォント・色・透過は手で編集しない。
+- 編集したら `scripts/terminal-appearance.py generate` で再生成する（pre-commit hook が同期を検査する）。
+
 ## install.sh
 
 - 各ステップは再実行しても安全（冪等）に書く。既存ステップの書き方（`ln -sfn`、`mkdir -p`、存在チェック guard、`.bak` バックアップ）に合わせる。

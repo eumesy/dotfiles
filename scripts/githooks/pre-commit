@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # pre-commit hook（install.sh が git config core.hooksPath scripts/githooks で有効化する）:
 #   - install.sh / APPS.tsv / MANUAL_STEPS.tsv / setup-steps.sh がステージされていたら lint を実行
+#   - 端末の見た目の preset・生成物がステージされていたら、両者の同期を検査
 #   - README の生成元・生成物がステージされていたら README と TSV の同期を検査
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -10,15 +11,25 @@ staged="$(git diff --cached --name-only)"
 if grep -qxE 'install\.sh|APPS\.tsv|MANUAL_STEPS\.tsv|scripts/setup-steps\.sh' <<< "$staged"; then
   scripts/lint-install.sh
 fi
-GENERATED_SET=(APPS.tsv MANUAL_STEPS.tsv README.md scripts/gen-readme.sh)
-# pathspec で判定する（--name-only は改名時に新しい名前しか出さず、一式の改名を見落とすため）
-if ! git diff --cached --quiet -- "${GENERATED_SET[@]}"; then
+
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+
+check_generated() { # $1: 生成器（--check 相当の引数は $2）  $3...: 生成元・生成物（生成器を除く一式）
+  local generator="$1" check_arg="$2" f
+  shift 2
+  # pathspec で判定する（--name-only は改名時に新しい名前しか出さず、一式の改名を見落とすため）
+  if git diff --cached --quiet -- "$generator" "$@"; then return 0; fi
   # 作業ツリーではなく index（実際に commit される内容）で同期を検査する。どれを partial staging
   # しても commit 断面のズレを捕まえるため、generator も含めた一式を index から一時ディレクトリへ
   # 展開し、その staged generator を実行する（欠けたファイルがあれば git show が失敗して止まる）
-  tmpdir="$(mktemp -d)"
-  trap 'rm -rf "$tmpdir"' EXIT
-  mkdir -p "$tmpdir/scripts"
-  for f in "${GENERATED_SET[@]}"; do git show ":$f" > "$tmpdir/$f"; done
-  bash "$tmpdir/scripts/gen-readme.sh" --check
-fi
+  for f in "$generator" "$@"; do
+    mkdir -p "$tmpdir/$(dirname "$f")"
+    git show ":$f" > "$tmpdir/$f"
+  done
+  chmod +x "$tmpdir/$generator"
+  "$tmpdir/$generator" "$check_arg"
+}
+
+check_generated scripts/gen-readme.sh --check APPS.tsv MANUAL_STEPS.tsv README.md
+check_generated scripts/terminal-appearance.py check TERMINAL_APPEARANCE.conf ghostty/config iterm2/profiles.json

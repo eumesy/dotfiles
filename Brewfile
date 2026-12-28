@@ -15,7 +15,7 @@ cask "visual-studio-code"
 cask "iterm2"
 cask "ghostty"  # ターミナル（GPU 描画・Claude Code の Shift+Enter/通知に無設定で対応）
 cask "cmux"     # Ghostty ベースのターミナル。AI エージェント並走用（ワークスペース管理・入力待ち通知・Agent Teams 統合）
-cask "rex-app"  # Rex（セッションが残る端末マルチプレクサ。見た目は scripts/rex-appearance.sh で Ghostty に合わせる）
+cask "rex-app"  # Rex（セッションが残る端末マルチプレクサ。見た目は scripts/rex-appearance.sh で端末共通の preset に合わせる）
 cask "claude"   # Claude.app（Claude Code のデスクトップ版もこのアプリ。CLI は自己更新型のため install.sh で導入）
 cask "codex"    # OpenAI Codex CLI（cask 配布の CLI。Claude Code から検証用 agent として呼ぶ。導入・認証・秘密情報の扱いは README「OpenAI Codex CLI（検証用 agent）」参照。~/.codex/config.toml を repo 管理にするときは、auth.json と分離されていることを先に確認する）
 cask "antigravity-cli"  # Google Antigravity CLI（コマンド名 agy。Gemini をターミナルやスクリプトから呼ぶ agent。Gemini CLI は 2026-06-18 に個人プラン向けの提供を終えたので、後継のこちらを使う）
@@ -26,8 +26,8 @@ cask "tailscale-app"  # Tailscale（WireGuard ベースの VPN。自分の端末
 cask "obsidian"  # App に加え CLI（/opt/homebrew/bin/obsidian → app 内 obsidian-cli）も入る。auto_updates なので版更新はアプリ自己更新に任せ、brew は宣言・初回 install のみ担う
 
 # Fonts
-cask "font-jetbrains-mono-nerd-font"  # Nerd Font グリフ付き JetBrains Mono（iTerm2 プロファイルで使用）
-cask "font-plemol-jp-nf"  # PlemolJP NF（IBM Plex Mono + IBM Plex Sans JP 合成、半角:全角=1:2、Nerd Font グリフ付き）。ターミナルの日本語表示用（Ghostty/cmux と VS Code ターミナルで PlemolJP Console NF を使用）
+cask "font-jetbrains-mono-nerd-font"  # Nerd Font グリフ付き JetBrains Mono（VS Code ターミナルの予備フォント）
+cask "font-plemol-jp-nf"  # PlemolJP NF（IBM Plex Mono + IBM Plex Sans JP 合成、半角:全角=1:2、Nerd Font グリフ付き）。ターミナルの日本語表示用（端末共通の preset と VS Code ターミナルで PlemolJP Console NF を使用）
 
 # TeX (MacTeX / TeX Live, GUI アプリなし)
 cask "mactex-no-gui"
