@@ -182,11 +182,15 @@ if command -v dockutil >/dev/null 2>&1; then
   dock_apps="$(awk -F'\t' '$3 == "yes" { print $1 }' APPS.tsv)"
   while IFS= read -r label; do
     [ -n "$label" ] || continue
-    app="/Applications/$label.app"
-    if [ -d "$app" ]; then
+    app=""
+    # 後ろ 2 つは macOS 標準アプリ（Screen Sharing など）の場所
+    for dir in /Applications /System/Applications /System/Applications/Utilities; do
+      if [ -d "$dir/$label.app" ]; then app="$dir/$label.app"; break; fi
+    done
+    if [ -n "$app" ]; then
       dockutil --find "$app" >/dev/null 2>&1 || dockutil --add "$app"
     else
-      echo "==> $app が無いため Dock 追加をスキップ（brew bundle 失敗?）"
+      echo "==> $label.app が見つからないため Dock 追加をスキップ（brew bundle 失敗、または APPS.tsv の app 名の誤り?）"
     fi
   done <<< "$dock_apps"
 fi

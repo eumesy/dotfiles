@@ -19,6 +19,7 @@ Mac のセットアップを 1 コマンドで再現するためのリポジト�
 | Karabiner-Elements |  | yes |  | キー remap。設定は repo 未管理 |
 | ChatGPT |  |  |  |  |
 | Obsidian |  |  |  |  |
+| Screen Sharing |  | yes |  | macOS 標準の画面共有 |
 
 <!-- APPS:END -->
 
@@ -97,7 +98,7 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 - **ログイン時に起動するアプリの増減**: `login` 列を変えるだけでよく、次回ログインから効く。1 つの LaunchAgent が [`scripts/dotfiles-login-apps.sh`](scripts/dotfiles-login-apps.sh) でまとめて開くため、システム設定のログイン項目には `dotfiles-login-apps.sh` が 1 件だけ出る。アプリ側の Launch at login はオフにする（二重起動を防ぐ）。
 - **Dock への追加**: `dock` 列を `yes` にして各端末で install.sh を再実行する（この変更だけでは再実行の通知は出ない）。`-` に戻しても Dock からは消えないので、手で外す。
-- **アプリの追加**: インストールは [`Brewfile`](Brewfile)、それ以外は APPS.tsv に 1 行足す。`app` 列は `/Applications` 内の名前（`.app` を除く）と一致させる。
+- **アプリの追加**: インストールは [`Brewfile`](Brewfile)、それ以外は APPS.tsv に 1 行足す。`app` 列は `/Applications` 内の名前（`.app` を除く）と一致させる。macOS 標準アプリ（`/System/Applications` とその `Utilities` 内）は `dock` 列だけに対応し、`login` 列には使えない。
 
 ## VS Code 設定の管理方針
 

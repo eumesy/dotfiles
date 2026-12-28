@@ -8,3 +8,4 @@ Claude	-	-	install.sh	ダークモードのみ設定（設定ファイルに秘�
 Karabiner-Elements	-	yes	-	キー remap。設定は repo 未管理
 ChatGPT	-	-	-	-
 Obsidian	-	-	-	-
+Screen Sharing	-	yes	-	macOS 標準の画面共有
