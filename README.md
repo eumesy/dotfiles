@@ -50,7 +50,7 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 ### 他の端末側（変更を受け取る）
 
-受け取りは自動。LaunchAgent（[`macos/com.eumesy.dotfiles-auto-sync.plist`](macos/com.eumesy.dotfiles-auto-sync.plist)、install.sh が配置・登録）が 1 時間ごとに [`scripts/auto-sync.sh`](scripts/auto-sync.sh) を実行し、この repo と eumesy/claude を pull する。全端末が常時電源オンでも人の操作なしで同期される。
+受け取りは自動。LaunchAgent（[`macos/com.eumesy.dotfiles-auto-sync.plist`](macos/com.eumesy.dotfiles-auto-sync.plist)、install.sh が配置・登録）が 1 時間ごとに [`scripts/dotfiles-auto-sync.sh`](scripts/dotfiles-auto-sync.sh) を実行し、この repo と eumesy/claude を pull する。全端末が常時電源オンでも人の操作なしで同期される。
 
 - 設定ファイルの**内容**の変更（zshrc の中身など）は symlink 経由なので pull だけで反映される。Settings Sync などが書き込んだ未 commit の差分は autostash が退避・復元する。
 - **Claude 設定（eumesy/claude）は無人で全端末に反映される**設計（自分専用 repo であることを前提に許容）。その代わり、反映されたことは下記の通知で必ず知らせる。

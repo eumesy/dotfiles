@@ -193,12 +193,18 @@ ln -sfn "$PWD/iterm2/profiles.json" "$HOME/Library/Application Support/iTerm2/Dy
 defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "dotfiles-default-profile"
 
 # ---- 15. 自動同期 LaunchAgent（1 時間ごとに dotfiles / claude repo を pull）----
-# 実体は scripts/auto-sync.sh（README「複数 Mac での運用」参照）。
-# LaunchAgents は symlink だと launchctl に読まれないことがあるため cp で配置。
+# 実体は scripts/dotfiles-auto-sync.sh（README「複数 Mac での運用」参照）。
+# plist はひな形で、launchd が $HOME を展開しないため __HOME__ を実パスに置換して配置する
+# （毎回ひな形から上書き生成するので冪等。生成失敗で既存の plist を壊さないよう、
+# 検証を通ってから書き込む）。
+# scripts/auto-sync.sh は旧名の互換 symlink。旧 plist を登録済みの端末が、install.sh を
+# 再実行するまで同期を続けられるように残している（全端末で再実行したら削除してよい）
 # 登録は legacy な load/unload でなく bootstrap/bootout を使う（bootout → bootstrap で冪等）。
 # GUI セッション外（ssh 等）だと bootstrap は失敗しうるので、install.sh 全体は止めず警告に留める
 mkdir -p "$HOME/Library/LaunchAgents"
-cp macos/com.eumesy.dotfiles-auto-sync.plist "$HOME/Library/LaunchAgents/"
+auto_sync_plist="$(sed "s|__HOME__|$HOME|g" macos/com.eumesy.dotfiles-auto-sync.plist)"
+printf '%s\n' "$auto_sync_plist" | plutil -lint -s -
+printf '%s\n' "$auto_sync_plist" > "$HOME/Library/LaunchAgents/com.eumesy.dotfiles-auto-sync.plist"
 launchctl bootout "gui/$(id -u)/com.eumesy.dotfiles-auto-sync" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.eumesy.dotfiles-auto-sync.plist" \
   || echo "==> LaunchAgent の登録に失敗（GUI セッション外?）。自動同期は停止したままなので、ログイン後に install.sh を再実行してください"
