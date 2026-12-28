@@ -37,6 +37,8 @@ git clone https://github.com/eumesy/dotfiles.git ~/ghq/github.com/eumesy/dotfile
 
 install.sh は、[`Brewfile`](Brewfile) にあるアプリとツール、VS Code の拡張、各種の設定ファイルをまとめて導入する。途中で失敗したときや設定を更新したときは、何度でも実行し直してよい。
 
+初回は、install.sh が zsh の設定を置く前から開いていた端末（Rex のセッションを含む）には zsh の設定が効いていない。新しいタブを開くか、それぞれの端末で `exec zsh -l` を実行する。
+
 <!-- install.sh の完了メッセージがこのアンカーにリンクしている -->
 <a name="manual-steps"></a>
 

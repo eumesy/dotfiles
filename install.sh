@@ -378,6 +378,13 @@ fi
 echo ""
 echo "done."
 echo ""
+# 子プロセスの install.sh からは、呼び出し元やほかのタブのシェルを読み直させられないので、案内だけを出す。
+# 自動リロードは、この repo の zshrc を一度読んだシェルでしか働かない。Rex のセッションは、ウィンドウを閉じても
+# 古いシェルのまま残る。手動ステップの途中でやめても目に入るよう、その前に出す
+echo "Terminals opened before the zsh settings were installed do not have them yet (including Rex sessions)."
+echo "If keys like Ctrl-R (fzf) do not work, open a new tab, or run this in each of those terminals:"
+echo "  exec zsh -l"
+echo ""
 # 人の操作が要るステップ（ログイン・権限の許可）を、未完了のものだけ順に案内する。手順は MANUAL_STEPS.tsv。
 # 端末以外から実行されたときは一覧の表示だけ。ここで失敗しても、セットアップ本体は終わっているので止めない
 echo "残りの手動ステップ:"
