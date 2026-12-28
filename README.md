@@ -44,6 +44,9 @@ git clone https://github.com/eumesy/dotfiles.git ~/ghq/github.com/eumesy/dotfile
 install.sh は冪等（何度実行しても安全）に保つ規約で、非冪等になりがちな書き方は
 [`scripts/lint-install.sh`](scripts/lint-install.sh) が検出する（pre-commit hook で自動実行）。
 
+<!-- install.sh の完了メッセージがこのアンカーにリンクしている -->
+<a name="manual-steps"></a>
+
 ### install.sh 完了後の手動ステップ
 
 ログイン資格情報は端末ローカルに保存され、この repo では同期されないため、各端末で初回に一度だけ次を実施する。手順の実体は [`MANUAL_STEPS.tsv`](MANUAL_STEPS.tsv)（SSOT）で、下記リストと install.sh の完了メッセージはどちらもそこから生成しているため二重管理にならない（下記は手で編集せず、TSV を直して [`scripts/gen-readme.sh`](scripts/gen-readme.sh) で再生成する。pre-commit hook が同期を検査する）。

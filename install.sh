@@ -298,7 +298,9 @@ place_launch_agent com.eumesy.dotfiles-login-apps
 rm -f "$HOME/Library/LaunchAgents/com.eumesy.raycast-at-login.plist"
 
 echo ""
-echo "done. 残りの手動ステップ（詳細は README の該当節。資格情報は端末ローカルで repo 非同期）:"
+echo "done."
+echo ""
+echo "残りの手動ステップ（資格情報は端末ローカルで repo 非同期）:"
 # 手順の実体は MANUAL_STEPS.tsv（SSOT）。README の該当節も同じ TSV から生成している。
 # ここでは action 列だけを実行時に描画する（# 始まりの行・空行は無視）。
 n=0
@@ -307,3 +309,7 @@ while IFS=$'\t' read -r action _detail || [ -n "$action" ]; do
   n=$((n + 1))
   printf '  %d. %s\n' "$n" "$action"
 done < MANUAL_STEPS.tsv
+echo ""
+# 端末でそのままクリックできるよう URL を単独行に出す。#manual-steps は README の該当節に置いた ASCII アンカー
+echo "各ステップの詳細（README）:"
+echo "  https://github.com/eumesy/dotfiles#manual-steps"
