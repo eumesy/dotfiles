@@ -54,13 +54,14 @@ install.sh は最後に、まだ済んでいない手順だけを順に案内す
 
 1. **Claude Code にログイン**: ブラウザが開くので、Claude のアカウントで承認する。手動なら `claude auth login`
 2. **Codex にログイン**: ブラウザが開くので、ChatGPT のアカウント（有料プラン）で承認する。手動なら `codex login`
-3. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in を押し、GitHub アカウントでログインする。手元とクラウドの設定のどちらを使うか聞かれたら、クラウド側（Replace Local）を選ぶ
-4. **Karabiner-Elements を許可する**: アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認する。続けて Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオンにする。一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ
-5. **Raycast の初期設定**: アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）
-6. **Tailscale にログイン**: アプリの案内に従い、System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオンにし、Touch ID かパスワードで認証して Done を押す（macOS 14 以前は Privacy & Security で Allow を押して認証する）。VPN 構成の追加を求められたら Allow を押す。続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認する（他の端末と同じアカウントを使う）。最後にアプリの設定で Start on Login をオフにする（自動起動は repo 側で設定済み）
-7. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration を開き、画面の案内に従って追加する（管理者の認証を求められたら承認する）
-8. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: Tailscale を接続した状態で行う（切断中は、有効にしても完了と判定されない）。ブラウザで開く管理画面の DNS ページ（<https://console.tailscale.com/admin/dns>）で、MagicDNS を Enable にし（有効ならそのまま）、続けて HTTPS Certificates の Enable HTTPS を押して、端末名と tailnet の DNS 名が公開台帳に載ることの確認に同意する。知られたくない端末名があれば、その前に Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名する。tailnet 全体の設定なので、1 台で済ませれば他の端末では不要
-9. **Rex の見た目を Ghostty に合わせる**: Rex が開くので、初回の案内が出たら最後まで進める。端末の表示に従い、Rex の設定（`Cmd+,`）→ General の Remote Control をオンにして Enter を押すと、フォント・ダーク固定・テーマが自動で設定される。続けて Remote Control をオフに戻して Enter を押す（オンの間は、他のプログラムからも Rex を操作できるため）。手動で始めるなら `~/dotfiles/scripts/rex-appearance.sh apply`。背景の透過は install.sh が設定済みで、Rex を `Cmd+Q` で終了して開き直すと反映される（ウィンドウを閉じるだけでは反映されない）
+3. **Antigravity CLI（Gemini）にログイン**: ブラウザが開くので、Google アカウントで承認する。手動なら `agy login`
+4. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in を押し、GitHub アカウントでログインする。手元とクラウドの設定のどちらを使うか聞かれたら、クラウド側（Replace Local）を選ぶ
+5. **Karabiner-Elements を許可する**: アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認する。続けて Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオンにする。一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ
+6. **Raycast の初期設定**: アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）
+7. **Tailscale にログイン**: アプリの案内に従い、System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオンにし、Touch ID かパスワードで認証して Done を押す（macOS 14 以前は Privacy & Security で Allow を押して認証する）。VPN 構成の追加を求められたら Allow を押す。続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認する（他の端末と同じアカウントを使う）。最後にアプリの設定で Start on Login をオフにする（自動起動は repo 側で設定済み）
+8. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration を開き、画面の案内に従って追加する（管理者の認証を求められたら承認する）
+9. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: Tailscale を接続した状態で行う（切断中は、有効にしても完了と判定されない）。ブラウザで開く管理画面の DNS ページ（<https://console.tailscale.com/admin/dns>）で、MagicDNS を Enable にし（有効ならそのまま）、続けて HTTPS Certificates の Enable HTTPS を押して、端末名と tailnet の DNS 名が公開台帳に載ることの確認に同意する。知られたくない端末名があれば、その前に Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名する。tailnet 全体の設定なので、1 台で済ませれば他の端末では不要
+10. **Rex の見た目を Ghostty に合わせる**: Rex が開くので、初回の案内が出たら最後まで進める。端末の表示に従い、Rex の設定（`Cmd+,`）→ General の Remote Control をオンにして Enter を押すと、フォント・ダーク固定・テーマが自動で設定される。続けて Remote Control をオフに戻して Enter を押す（オンの間は、他のプログラムからも Rex を操作できるため）。手動で始めるなら `~/dotfiles/scripts/rex-appearance.sh apply`。背景の透過は install.sh が設定済みで、Rex を `Cmd+Q` で終了して開き直すと反映される（ウィンドウを閉じるだけでは反映されない）
 
 <!-- MANUAL_STEPS:END -->
 
@@ -150,6 +151,18 @@ Claude Code が作った成果物を、別の会社のモデルにレビュー�
 - **導入と更新**: install.sh が導入する。自動では更新されないので、`brew upgrade --cask codex` で更新する。
 - **秘密情報**: `~/.codex/auth.json` はパスワードと同じ扱いにし、この repo にも eumesy/claude にも入れない。新しい Mac にはコピーせず、`codex login` をやり直す。API キーは使わない（ChatGPT のプランで足りる）。必要になった場合も、repo の外のファイルか macOS Keychain に置く。
 - **設定**: `~/.codex/config.toml` は repo で管理していない（既定のまま使う）。
+
+## Google Antigravity CLI（Gemini）
+
+Gemini をターミナルから使うための CLI で、Claude Code や Codex にあたる。コマンド名は `agy`。
+
+- **ログイン**: 端末ごとに一度、`agy login` を実行し、ブラウザで Google アカウントで承認する。
+- **対話で使う**: 作業するフォルダで `agy` を実行する。
+- **1 回だけ頼む**: `agy -p "依頼"` で、結果を表示して終わる。読み取り専用ではなく、作業フォルダのファイルを確認なしで変更することがある。質問や調査だけなら `agy --mode plan --sandbox -p "質問"` とし、変更されて困るフォルダでは実行しない（plan も書き込みの禁止を保証するものではない）。
+- **スクリプトから呼ぶ**: `--print-timeout 5m` のように上限時間を付け（既定は無制限）、`--output-format json` の `status` が `SUCCESS` かを確かめる。端末以外から呼ぶと止まったままになる不具合の報告があるので、無人で動かす処理では、呼び出し側でも時間を区切って強制終了する。
+- **モデルと残量**: `agy models` で使えるモデルを、`agy usage` で利用枠の残りを確認する。モデルは `--model` で選ぶ。
+- **導入と更新**: install.sh が導入する。自動では更新されないので、`brew upgrade --cask antigravity-cli` で更新する（`agy update` は使わない）。
+- **秘密情報**: 認証情報はこの repo にも eumesy/claude にも入れない。新しい Mac では `agy login` をやり直す。
 
 ## Finder の右クリックメニュー
 

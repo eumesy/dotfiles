@@ -11,7 +11,7 @@
 # 依存: bash 3.2 以降・sqlite3・defaults・systemextensionsctl・plutil・perl・open（いずれも macOS 標準）
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# 新しい Mac では zshrc がまだ読まれておらず、claude / codex に PATH が通っていないことがある
+# 新しい Mac では zshrc がまだ読まれておらず、claude / codex / agy に PATH が通っていないことがある
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 
 VSCODE_STATE="$HOME/Library/Application Support/Code/User/globalStorage/state.vscdb"
@@ -29,6 +29,9 @@ start_claude_login() { claude auth login; }
 
 check_codex_login() { codex login status; }
 start_codex_login() { codex login; }
+
+check_agy_login() { agy login --status; }
+start_agy_login() { agy login; }
 
 # VS Code の内部状態なので、将来の版で変わりうる（変わると、済んでいても未完了と表示される）
 check_vscode_sync() {

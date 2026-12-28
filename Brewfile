@@ -18,6 +18,7 @@ cask "cmux"     # Ghostty ベースのターミナル。AI エージェント並
 cask "rex-app"  # Rex（セッションが残る端末マルチプレクサ。見た目は scripts/rex-appearance.sh で Ghostty に合わせる）
 cask "claude"   # Claude.app（Claude Code のデスクトップ版もこのアプリ。CLI は自己更新型のため install.sh で導入）
 cask "codex"    # OpenAI Codex CLI（cask 配布の CLI。Claude Code から検証用 agent として呼ぶ。導入・認証・秘密情報の扱いは README「OpenAI Codex CLI（検証用 agent）」参照。~/.codex/config.toml を repo 管理にするときは、auth.json と分離されていることを先に確認する）
+cask "antigravity-cli"  # Google Antigravity CLI（コマンド名 agy。Gemini をターミナルやスクリプトから呼ぶ agent。Gemini CLI は 2026-06-18 に個人プラン向けの提供を終えたので、後継のこちらを使う）
 cask "chatgpt"  # ChatGPT.app（OpenAI 公式デスクトップ版）。auto_updates の GUI cask なので版更新はアプリ自己更新に任せ、brew は宣言・初回 install のみ担う
 cask "raycast"  # ランチャー兼ウィンドウ配置（画面分割）
 cask "karabiner-elements"  # キーボードカスタマイズ（キー remap）

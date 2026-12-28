@@ -11,6 +11,7 @@
 # id を足したら、scripts/setup-steps.sh に check_<id> と start_<id> を定義する（lint-install.sh が検査する）。
 claude_login	Claude Code にログイン	ブラウザが開くので、Claude のアカウントで承認する。手動なら `claude auth login`
 codex_login	Codex にログイン	ブラウザが開くので、ChatGPT のアカウント（有料プラン）で承認する。手動なら `codex login`
+agy_login	Antigravity CLI（Gemini）にログイン	ブラウザが開くので、Google アカウントで承認する。手動なら `agy login`
 vscode_sync	VS Code で Settings Sync を有効にする	VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in を押し、GitHub アカウントでログインする。手元とクラウドの設定のどちらを使うか聞かれたら、クラウド側（Replace Local）を選ぶ
 karabiner	Karabiner-Elements を許可する	アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認する。続けて Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオンにする。一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ
 raycast	Raycast の初期設定	アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）
