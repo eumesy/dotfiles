@@ -24,6 +24,10 @@ TAILSCALE_DNS_URL=https://console.tailscale.com/admin/dns
 # check_<id>: 完了なら 0（出力は捨てられる）。start_<id>: 人の操作が要るところまで進める。
 # start がログインコマンドなら終了時点で完了しているが、アプリを開くだけなら人の操作を待つ（open_app）。
 
+# Tailscale が端末名に使うので、Tailscale のログインより前に置く（順番は MANUAL_STEPS.tsv の行の順）
+check_hostname() { scripts/set-hostname.sh --check; }
+start_hostname() { scripts/set-hostname.sh; }
+
 check_claude_login() { claude auth status; }
 start_claude_login() { claude auth login; }
 

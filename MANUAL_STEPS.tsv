@@ -1,4 +1,4 @@
-# 自動化しきれず、各端末で（サービス全体の設定なら最初の 1 台で）一度だけ人の操作（ログイン・権限の許可・管理画面での設定）が要るステップの SSOT。
+# 自動化しきれず、各端末で（サービス全体の設定なら最初の 1 台で）一度だけ人の操作（名前の入力・ログイン・権限の許可・管理画面での設定）が要るステップの SSOT。
 # ログイン資格情報や macOS の許可は端末ローカルにしか保存されず、この repo では同期できない。
 #
 # 使う側:
@@ -9,6 +9,7 @@
 # 形式: TAB 区切り 3 列。# 始まりの行と空行は無視される。
 #   id  <TAB>  title  <TAB>  how（他の節を読まなくても終えられるように、手順をすべて書く）
 # id を足したら、scripts/setup-steps.sh に check_<id> と start_<id> を定義する（lint-install.sh が検査する）。
+hostname	Mac の名前を決める	端末で聞かれるので、好きな名前（例: `studio`。英数字とハイフンだけ）を入力し、続けて Mac のパスワードを入力する。コンピュータ名・`<名前>.local`・ホスト名の 3 つがまとめて設定される。手動なら、またはあとで変えるなら `~/dotfiles/scripts/set-hostname.sh`
 claude_login	Claude Code にログイン	ブラウザが開くので、Claude のアカウントで承認する。手動なら `claude auth login`
 codex_login	Codex にログイン	ブラウザが開くので、ChatGPT のアカウント（有料プラン）で承認する。手動なら `codex login`
 agy_login	Antigravity CLI（Gemini）にログイン	ブラウザが開くので、Google アカウントで承認する。手動なら `agy login`

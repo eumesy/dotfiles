@@ -44,7 +44,7 @@ install.sh は、[`Brewfile`](Brewfile) にあるアプリとツール、VS Code
 
 ### install.sh 完了後の手動ステップ
 
-install.sh は最後に、まだ済んでいない手順だけを順に案内する。ログイン画面やアプリは自動で開くので、ブラウザでの承認や設定、権限の許可だけを行う。後回しにした手順は、次のコマンドで再開できる（`--status` を付けると完了状況だけを表示する）。Karabiner-Elements と Raycast は、権限を許可し忘れていても完了と表示されるので注意する。
+install.sh は最後に、まだ済んでいない手順だけを順に案内する。ログイン画面やアプリは自動で開くので、Mac の名前の入力、ブラウザでの承認や設定、権限の許可だけを行う。後回しにした手順は、次のコマンドで再開できる（`--status` を付けると完了状況だけを表示する）。Karabiner-Elements と Raycast は、権限を許可し忘れていても完了と表示されるので注意する。
 
 ```sh
 ~/dotfiles/scripts/setup-steps.sh
@@ -54,21 +54,23 @@ install.sh は最後に、まだ済んでいない手順だけを順に案内す
 
 <!-- MANUAL_STEPS:BEGIN 自動生成: scripts/gen-readme.sh。手で編集しない -->
 
-1. **Claude Code にログイン**: ブラウザが開くので、Claude のアカウントで承認する。手動なら `claude auth login`
-2. **Codex にログイン**: ブラウザが開くので、ChatGPT のアカウント（有料プラン）で承認する。手動なら `codex login`
-3. **Antigravity CLI（Gemini）にログイン**: ブラウザが開くので、Google アカウントで承認する。手動なら `agy login`
-4. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in を押し、GitHub アカウントでログインする。手元とクラウドの設定のどちらを使うか聞かれたら、クラウド側（Replace Local）を選ぶ
-5. **Karabiner-Elements を許可する**: アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認する。続けて Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオンにする。一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ
-6. **Raycast の初期設定**: アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）
-7. **Tailscale にログイン**: アプリの案内に従い、System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオンにし、Touch ID かパスワードで認証して Done を押す（macOS 14 以前は Privacy & Security で Allow を押して認証する）。VPN 構成の追加を求められたら Allow を押す。続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認する（他の端末と同じアカウントを使う）。最後にアプリの設定で Start on Login をオフにする（自動起動は repo 側で設定済み）
-8. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration を開き、画面の案内に従って追加する（管理者の認証を求められたら承認する）
-9. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: Tailscale を接続した状態で行う（切断中は、有効にしても完了と判定されない）。ブラウザで開く管理画面の DNS ページ（<https://console.tailscale.com/admin/dns>）で、MagicDNS を Enable にし（有効ならそのまま）、続けて HTTPS Certificates の Enable HTTPS を押して、端末名と tailnet の DNS 名が公開台帳に載ることの確認に同意する。知られたくない端末名があれば、その前に Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名する。tailnet 全体の設定なので、1 台で済ませれば他の端末では不要
-10. **Rex に端末共通の見た目を反映する**: Rex が開くので、初回の案内が出たら最後まで進める。端末の表示に従い、Rex の設定（`Cmd+,`）→ General の Remote Control をオンにして Enter を押すと、フォント・ダーク固定・配色が自動で設定される。続けて Remote Control をオフに戻し（オンの間は、他のプログラムからも Rex を操作できるため）、Open Rex at login もオフにして（自動起動は repo 側で設定済み）、Enter を押す。手動で始めるなら `~/dotfiles/scripts/rex-appearance.sh apply`
+1. **Mac の名前を決める**: 端末で聞かれるので、好きな名前（例: `studio`。英数字とハイフンだけ）を入力し、続けて Mac のパスワードを入力する。コンピュータ名・`<名前>.local`・ホスト名の 3 つがまとめて設定される。手動なら、またはあとで変えるなら `~/dotfiles/scripts/set-hostname.sh`
+2. **Claude Code にログイン**: ブラウザが開くので、Claude のアカウントで承認する。手動なら `claude auth login`
+3. **Codex にログイン**: ブラウザが開くので、ChatGPT のアカウント（有料プラン）で承認する。手動なら `codex login`
+4. **Antigravity CLI（Gemini）にログイン**: ブラウザが開くので、Google アカウントで承認する。手動なら `agy login`
+5. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in を押し、GitHub アカウントでログインする。手元とクラウドの設定のどちらを使うか聞かれたら、クラウド側（Replace Local）を選ぶ
+6. **Karabiner-Elements を許可する**: アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認する。続けて Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオンにする。一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ
+7. **Raycast の初期設定**: アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）
+8. **Tailscale にログイン**: アプリの案内に従い、System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオンにし、Touch ID かパスワードで認証して Done を押す（macOS 14 以前は Privacy & Security で Allow を押して認証する）。VPN 構成の追加を求められたら Allow を押す。続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認する（他の端末と同じアカウントを使う）。最後にアプリの設定で Start on Login をオフにする（自動起動は repo 側で設定済み）
+9. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration を開き、画面の案内に従って追加する（管理者の認証を求められたら承認する）
+10. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: Tailscale を接続した状態で行う（切断中は、有効にしても完了と判定されない）。ブラウザで開く管理画面の DNS ページ（<https://console.tailscale.com/admin/dns>）で、MagicDNS を Enable にし（有効ならそのまま）、続けて HTTPS Certificates の Enable HTTPS を押して、端末名と tailnet の DNS 名が公開台帳に載ることの確認に同意する。知られたくない端末名があれば、その前に Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名する。tailnet 全体の設定なので、1 台で済ませれば他の端末では不要
+11. **Rex に端末共通の見た目を反映する**: Rex が開くので、初回の案内が出たら最後まで進める。端末の表示に従い、Rex の設定（`Cmd+,`）→ General の Remote Control をオンにして Enter を押すと、フォント・ダーク固定・配色が自動で設定される。続けて Remote Control をオフに戻し（オンの間は、他のプログラムからも Rex を操作できるため）、Open Rex at login もオフにして（自動起動は repo 側で設定済み）、Enter を押す。手動で始めるなら `~/dotfiles/scripts/rex-appearance.sh apply`
 
 <!-- MANUAL_STEPS:END -->
 
 必要になったときだけ行うもの:
 
+- **Mac の名前を変える**: `~/dotfiles/scripts/set-hostname.sh` を実行し、新しい名前と Mac のパスワードを入力する（`~/dotfiles/scripts/set-hostname.sh studio` のように名前を渡してもよい）。今の名前も表示されるので、確認だけなら空のまま Enter を押してやめる。開いている端末の表示は、新しいタブから変わる。他の端末から `<名前>.local` で接続しているなら、接続先を新しい名前に直す。Tailscale の端末名は [Machines ページ](https://console.tailscale.com/admin/machines)で確認し、古いままなら端末のメニュー → Edit machine name で直す。
 - **Overleaf のプロジェクトを手元に置く**: `git clone https://git.overleaf.com/<projectId>`（URL は Overleaf の Menu → Git に表示される）。ユーザー名は `git`、パスワードは Overleaf の Account Settings → Git integration tokens で発行したトークン。一度入力すれば Keychain に保存される。
 - **Mac 2 台を有線で直結して画面共有を使う**: [`macos/ethernet-direct.md`](macos/ethernet-direct.md) の手順で設定する。
 
