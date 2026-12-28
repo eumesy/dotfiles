@@ -71,12 +71,41 @@ git config --global credential.helper osxkeychain
 git config core.hooksPath scripts/githooks
 # GitHub への push だけ HTTPS 経由にする（fetch/clone は従来どおり ssh のまま）。
 # ssh はプロキシ型サンドボックス（Claude Code 等）を通れないことがあるため。
-# 認証は gh auth login で Keychain に保存したトークンを使う。gh auth setup-git は
-# github.com 限定の credential helper を追加するだけで、上の osxkeychain（全ホスト用、
-# Overleaf 等）とは共存する。トークンが Keychain にある都合上、サンドボックス内からは
-# 取り出せないので、Claude からの push はサンドボックス外実行（要承認）になる
+# 認証は下の gh auth login で Keychain に保存したトークンを使う。トークンが Keychain にある
+# 都合上、サンドボックス内からは取り出せないので、Claude からの push はサンドボックス外実行（要承認）になる
 git config --global url."https://github.com/".pushInsteadOf "git@github.com:"
-gh auth setup-git 2>/dev/null || echo "==> gh 未ログインのため credential helper 未設定（gh auth login 後に再実行）"
+# github.com の credential helper を gh にする（他ホスト用の osxkeychain は Overleaf 等でそのまま使う）。
+# login より前に置く: 設定済みなら login 中の「Authenticate Git with ...?」の質問が出ない。
+# --force は未ログインでも設定するため
+gh auth setup-git --hostname github.com --force
+# GitHub へのログイン。ステップ 7 が private repo（eumesy/claude）を https で clone するため、
+# その前に済ませる（未ログインだと git が username / password を求めるが、password では通らない）。
+# ログイン済みなら何もしない。失敗時は後続の clone も失敗するので、ここで止める。
+# status は通信障害でも失敗するため、理由が分かるよう出力を表示する
+if ! gh_status="$(gh auth status --active --hostname github.com 2>&1)"; then
+  printf '%s\n' "$gh_status"
+  if [ ! -t 0 ]; then
+    # 端末が無いと gh は承認を待ち続けるので、先に止める
+    echo "==> GitHub login required. Re-run install.sh in a terminal." >&2
+    exit 1
+  fi
+  # 経緯を忘れていてもこの表示だけで進められるように書く
+  cat <<'MSG'
+
+==> GitHub login required (once per Mac)
+    Why:  the next steps clone a private repo (eumesy/claude).
+          No GitHub password is needed in this terminal.
+    How:  1. A one-time code (XXXX-XXXX) appears below. It is also copied to the clipboard.
+          2. Press Enter here. The browser opens "Authorize your device".
+             (If it does not open, go to https://github.com/login/device)
+          3. Paste the code. If pasting fails (e.g. over Screen Sharing), type it by hand.
+          4. Click Continue, then Authorize. Keep this terminal open;
+             install.sh continues by itself.
+    If it fails or the code expires: press Ctrl-C and run install.sh again (safe to re-run).
+
+MSG
+  gh auth login --hostname github.com --git-protocol https --web --clipboard
+fi
 # git-split-diffs（Brewfile）を git の pager にして diff/show/log -p を GitHub 風の
 # side-by-side・シンタックスハイライト表示にする。ターミナル内で完結する（VS Code を開かない）。
 # less -RFX で色を保ちつつ、1 画面に収まる差分はページャを介さず表示する（git-split-diffs 公式の推奨）。

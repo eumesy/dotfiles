@@ -10,7 +10,6 @@
 # 形式: TAB 区切り 2 列。# 始まりの行と空行は無視される。
 #   action  <TAB>  detail（詳細を書いた README の節見出し。空でも可）
 VS Code で Settings Sync にログイン	VS Code 設定の管理方針
-gh auth login	git
 claude を起動してログイン	Claude Code グローバル設定
 codex login	OpenAI Codex CLI（検証用 agent）
 Overleaf を clone: git clone https://git.overleaf.com/<projectId>	LaTeX 執筆環境

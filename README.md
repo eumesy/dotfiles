@@ -31,7 +31,7 @@ git clone https://github.com/eumesy/dotfiles.git ~/ghq/github.com/eumesy/dotfile
 ~/ghq/github.com/eumesy/dotfiles/install.sh   # ~/dotfiles symlink も作られる
 ```
 
-初回の install.sh は、Homebrew 経由の MacTeX（TeX Live 一式）のダウンロードとインストールが重いため時間がかかる。
+初回の install.sh は、Homebrew 経由の MacTeX（TeX Live 一式）のダウンロードとインストールが重いため時間がかかる。その後 GitHub へのログインで一度止まるので、端末で Enter を押してブラウザを開き、ワンタイムコード（クリップボードにコピー済み）を貼り付けて承認する（手順は端末にも表示される）。private repo の eumesy/claude を clone するために必要で、username / password の手入力は要らない。
 
 インストールされるもの:
 
@@ -51,14 +51,13 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 <!-- MANUAL_STEPS:BEGIN 自動生成: scripts/gen-readme.sh。手で編集しない -->
 
 1. VS Code で Settings Sync にログイン（詳細: 本 README「VS Code 設定の管理方針」節）
-2. gh auth login（詳細: 本 README「git」節）
-3. claude を起動してログイン（詳細: 本 README「Claude Code グローバル設定」節）
-4. codex login（詳細: 本 README「OpenAI Codex CLI（検証用 agent）」節）
-5. Overleaf を clone: git clone https://git.overleaf.com/<projectId>（詳細: 本 README「LaTeX 執筆環境」節）
-6. Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark（詳細: 本 README「Claude Code グローバル設定」節）
-7. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う
-8. Raycast を初回起動し、初期設定とアクセシビリティの許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）
-9. 任意・Mac 2 台を有線で直結して画面共有を使う場合のみ: macos/ethernet-direct.md の手順で設定
+2. claude を起動してログイン（詳細: 本 README「Claude Code グローバル設定」節）
+3. codex login（詳細: 本 README「OpenAI Codex CLI（検証用 agent）」節）
+4. Overleaf を clone: git clone https://git.overleaf.com/<projectId>（詳細: 本 README「LaTeX 執筆環境」節）
+5. Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark（詳細: 本 README「Claude Code グローバル設定」節）
+6. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う
+7. Raycast を初回起動し、初期設定とアクセシビリティの許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）
+8. 任意・Mac 2 台を有線で直結して画面共有を使う場合のみ: macos/ethernet-direct.md の手順で設定
 
 <!-- MANUAL_STEPS:END -->
 
@@ -163,7 +162,7 @@ Files and Folders で該当項目を有効化する。
 
 ## git
 
-- **GitHub への push は HTTPS、fetch/clone は ssh**（`url.<https>.pushInsteadOf` で push だけ透過的に迂回。install.sh の「6. git」参照）。ssh がプロキシ型サンドボックス（Claude Code 等）を通れないことがあるため。認証は `gh auth login` で取得したトークン（macOS Keychain 保存）を gh の credential helper が供給する。github.com 限定の helper なので、全ホスト用の osxkeychain（Overleaf 等）とは共存する
+- **GitHub への push は HTTPS、fetch/clone は ssh**（`url.<https>.pushInsteadOf` で push だけ透過的に迂回。install.sh の「6. git」参照）。ssh がプロキシ型サンドボックス（Claude Code 等）を通れないことがあるため。認証は `gh auth login`（未ログインなら install.sh が実行）で取得したトークン（macOS Keychain 保存）を gh の credential helper が供給する。github.com では gh が osxkeychain を置き換え、他ホスト（Overleaf 等）は osxkeychain のまま
 - トークンが Keychain にある都合上、Claude のサンドボックス内からは取り出せず、Claude からの push は承認つきのサンドボックス外実行になる（許容している既知の制限）
 - **diff 表示は git-split-diffs**（Brewfile の `git-split-diffs`）。install.sh の「6. git」が `core.pager` に `git-split-diffs --color | less -RFX` を設定し、`git diff` / `git show` / `git log -p` がターミナル内で GitHub 風の 2 カラム・シンタックスハイライト表示になる（VS Code を開かず端末内で完結）。delta から乗り換えた既存マシンでは、install.sh 再実行で旧 delta 設定（`interactive.diffFilter` / `delta.*`）を撤去する。素の diff に戻したいときは `git --no-pager diff`、長い差分は less でスクロール（`q` で終了）。配色は既定が `dark`。git config の `split-diffs.theme-name`（`github-dark-dimmed` / `arctic` 等）で変えられる
 
