@@ -8,3 +8,6 @@
 .LSOverride
 Icon?
 ._*
+
+# Claude Code の一時ディレクトリ
+**/.claude/.cc-writes/

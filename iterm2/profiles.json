@@ -4,6 +4,7 @@
       "Name": "dotfiles",
       "Guid": "dotfiles-default-profile",
       "Dynamic Profile Parent Name": "Default",
+      "Show Rich Tab Content": true,
       "Normal Font": "PlemolJPConsoleNF-Regular 13",
       "Use Non-ASCII Font": false,
       "Transparency": 0.15,
