@@ -126,7 +126,7 @@ git config --global url."https://github.com/".pushInsteadOf "git@github.com:"
 # login より前に置く: 設定済みなら login 中の「Authenticate Git with ...?」の質問が出ない。
 # --force は未ログインでも設定するため
 gh auth setup-git --hostname github.com --force
-# GitHub へのログイン。ステップ 7 が private repo（eumesy/claude）を https で clone するため、
+# GitHub へのログイン。ステップ 7 と 23 が private repo を https で clone するため、
 # その前に済ませる（未ログインだと git が username / password を求めるが、password では通らない）。
 # ログイン済みなら何もしない。失敗時は後続の clone も失敗するので、ここで止める。
 # status は通信障害でも失敗するため、理由が分かるよう出力を表示する
@@ -141,7 +141,7 @@ if ! gh_status="$(gh auth status --active --hostname github.com 2>&1)"; then
   cat <<'MSG'
 
 ==> GitHub login required (once per Mac)
-    Why:  the next steps clone a private repo (eumesy/claude).
+    Why:  later steps clone private repos (eumesy/claude, eumesy/research-env).
           No GitHub password is needed in this terminal.
     How:  1. A one-time code (XXXX-XXXX) appears below. It is also copied to the clipboard.
           2. Press Enter here. The browser opens "Authorize your device".
@@ -401,6 +401,15 @@ fi
 # 値は macOS 14 以降の ON である 2 を使う。よく見る 3 は macOS 13 以前の値（nix-darwin の
 # system.defaults.NSGlobalDomain.AppleKeyboardUIMode の説明による）
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
+
+# ---- 23. 研究環境のリポジトリ（eumesy/research-env）を clone ----
+# 汎用ツール（tools/）などの正で、Claude の skill がこの場所を参照する。
+# 手で編集する作業用の repo なので、ステップ 7 と違い -u を付けない（clone 済みなら何もしない）。
+# scripts/dotfiles-auto-sync.sh の対象にも入れていない（作業中の tree に無人の rebase / autostash を掛けないため）。
+# その代わり、他の端末で更新した tools/ は手動で pull するまで届かない。
+# 他のステップは依存しないので、失敗しても止めない
+ghq get github.com/eumesy/research-env \
+  || echo "==> Failed to clone eumesy/research-env. Re-run install.sh to try again"
 
 echo ""
 echo "done."

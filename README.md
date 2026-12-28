@@ -36,7 +36,7 @@ git clone https://github.com/eumesy/dotfiles.git ~/ghq/github.com/eumesy/dotfile
 
 初回は MacTeX のダウンロードとインストールに時間がかかる。その後 GitHub へのログインで一度止まるので、端末の表示に従って Enter を押し、開いたブラウザにワンタイムコードを貼り付けて承認する（コードはコピー済み。端末でのパスワード入力は要らないが、ブラウザで GitHub に未ログインなら先にログインする）。
 
-install.sh は、[`Brewfile`](Brewfile) にあるアプリとツール、VS Code の拡張、各種の設定ファイルをまとめて導入する。途中で失敗したときや設定を更新したときは、何度でも実行し直してよい。
+install.sh は、[`Brewfile`](Brewfile) にあるアプリとツール、VS Code の拡張、各種の設定ファイルをまとめて導入する。研究用のリポジトリ eumesy/research-env も `~/ghq` 配下に clone する（自動同期の対象外なので、更新は手動で pull する）。途中で失敗したときや設定を更新したときは、何度でも実行し直してよい。
 
 初回は、install.sh が zsh の設定を置く前から開いていた端末（Rex のセッションを含む）には zsh の設定が効いていない。新しいタブを開くか、それぞれの端末で `exec zsh -l` を実行する。
 
