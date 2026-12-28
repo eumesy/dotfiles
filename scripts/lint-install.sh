@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# install.sh の冪等性 lint（静的チェック）と、APPS.tsv の形式チェック
+# install.sh の冪等性 lint（静的チェック）と、APPS.tsv・MANUAL_STEPS.tsv の形式チェック
 #
 # 「何度実行しても安全」を証明するものではなく、非冪等になりがちな
 # 書き方を機械的に検出するヒューリスティック。ステップを追加・変更したら、
@@ -8,7 +8,7 @@
 #
 # 使い方:
 #   scripts/lint-install.sh
-#   （install.sh / APPS.tsv をコミットする際は pre-commit hook からも自動実行される）
+#   （install.sh / APPS.tsv / MANUAL_STEPS.tsv / setup-steps.sh をコミットする際は pre-commit hook からも自動実行される）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -58,6 +58,18 @@ for path in $(awk -F'\t' 'NR > 1 && $4 != "-" { print $4 }' APPS.tsv); do
   [ -e "$path" ] || missing="$missing$path "
 done
 check "APPS.tsv の settings 列のパスが repo に無い" "$missing"
+
+# MANUAL_STEPS.tsv: 列の欠けと、対応する関数の書き忘れを検出する
+check "MANUAL_STEPS.tsv は全行 3 列（id は英小文字・数字・_）で、空欄を作らない" \
+  "$(awk -F'\t' '/^#/ || $0 == "" { next }
+      NF != 3 || $1 !~ /^[a-z0-9_]+$/ || $2 == "" || $3 == "" { print NR ": " $0 }' MANUAL_STEPS.tsv || echo "cannot read MANUAL_STEPS.tsv")"
+undefined=""
+for id in $(awk -F'\t' '!/^#/ && $0 != "" { print $1 }' MANUAL_STEPS.tsv); do
+  for fn in "check_$id" "start_$id"; do
+    grep -q "^$fn() {" scripts/setup-steps.sh || undefined="$undefined$fn "
+  done
+done
+check "MANUAL_STEPS.tsv の id に対応する関数が scripts/setup-steps.sh に無い" "$undefined"
 
 if [ "$fail" -eq 0 ]; then
   echo "OK: $target は冪等性 lint をパス"

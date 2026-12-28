@@ -49,22 +49,28 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 ### install.sh 完了後の手動ステップ
 
-ログイン資格情報は端末ローカルに保存され、この repo では同期されないため、各端末で初回に一度だけ次を実施する。手順の実体は [`MANUAL_STEPS.tsv`](MANUAL_STEPS.tsv)（SSOT）で、下記リストと install.sh の完了メッセージはどちらもそこから生成しているため二重管理にならない（下記は手で編集せず、TSV を直して [`scripts/gen-readme.sh`](scripts/gen-readme.sh) で再生成する。pre-commit hook が同期を検査する）。
+install.sh は最後に、まだ済んでいないものだけを順に案内する。ログインコマンドやアプリは自動で開くので、人が行うのはブラウザでの承認や権限の許可だけ。後回しにした分は、次のコマンドで続きから再開できる（`--status` を付けると完了状況だけを表示する）。Karabiner-Elements と Raycast の権限は自動で確認できないので、許可し忘れていても完了と表示される。
+
+```sh
+~/dotfiles/scripts/setup-steps.sh
+```
+
+端末ごとに一度だけ必要な手順は次のとおり（[`MANUAL_STEPS.tsv`](MANUAL_STEPS.tsv) から生成。直すときは TSV を編集して [`scripts/gen-readme.sh`](scripts/gen-readme.sh) を実行する）。
 
 <!-- MANUAL_STEPS:BEGIN 自動生成: scripts/gen-readme.sh。手で編集しない -->
 
-1. VS Code で Settings Sync にログイン（詳細: 本 README「VS Code 設定の管理方針」節）
-2. claude を起動してログイン（詳細: 本 README「Claude Code グローバル設定」節）
-3. codex login（詳細: 本 README「OpenAI Codex CLI（検証用 agent）」節）
-4. Overleaf を clone: git clone https://git.overleaf.com/<projectId>（詳細: 本 README「LaTeX 執筆環境」節）
-5. Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark（詳細: 本 README「Claude Code グローバル設定」節）
-6. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と、Karabiner-Core-Service への System & App Protection Override（macOS 26 以前の Accessibility）の許可を行う。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ（詳細: 本 README「Karabiner-Elements 設定」節）
-7. Raycast を初回起動し、初期設定と System & App Protection Override（macOS 26 以前の Accessibility）の許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）
-8. 任意・Mac 2 台を有線で直結して画面共有を使う場合のみ: macos/ethernet-direct.md の手順で設定
+1. **Claude Code にログイン**: ブラウザが開くので、Claude のアカウントで承認する。手動なら `claude auth login`
+2. **Codex にログイン**: ブラウザが開くので、ChatGPT のアカウント（有料プラン）で承認する。手動なら `codex login`
+3. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in を押し、GitHub アカウントでログインする。手元とクラウドの設定のどちらを使うか聞かれたら、クラウド側（Replace Local）を選ぶ
+4. **Karabiner-Elements を許可する**: アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認する。続けて Privacy & Security → System & App Protection Override（macOS 26 以前は Accessibility）で Karabiner-Core-Service をオンにする。一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ
+5. **Raycast の初期設定**: アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）
 
 <!-- MANUAL_STEPS:END -->
 
-各ステップの背景・詳細は本 README の該当節（VS Code / Claude Code / Codex / LaTeX 等）を参照。Mac 2 台の有線直結（任意）の手順は [`macos/ethernet-direct.md`](macos/ethernet-direct.md) にある。
+必要になったときだけ行うもの:
+
+- **Overleaf のプロジェクトを手元に置く**: `git clone https://git.overleaf.com/<projectId>`（URL は Overleaf の Menu → Git に表示される）。ユーザー名は `git`、パスワードは Overleaf の Account Settings → Git integration tokens で発行したトークン。一度入力すれば Keychain に保存される。
+- **Mac 2 台を有線で直結して画面共有を使う**: [`macos/ethernet-direct.md`](macos/ethernet-direct.md) の手順で設定する。
 
 ## 複数 Mac での運用（変更の同期）
 
@@ -130,10 +136,7 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 
 CLI と設定は install.sh が導入する。設定の実体は別リポジトリ [eumesy/claude](https://github.com/eumesy/claude) にあり、`~/.claude/` から symlink で参照している。
 
-### 端末ごとに一度だけ行うこと
-
-- **ログイン**: 端末で `claude` を起動し、ブラウザでログインする。資格情報は端末内に保存され、他の端末には同期されない（repo にも入れない）。
-- **Claude.app をダークモードにする**: アプリを一度起動して終了し、install.sh を再実行する。アプリの Settings → Appearance → Dark で選んでもよい。
+端末ごとのログインは「[install.sh 完了後の手動ステップ](#manual-steps)」で行う。資格情報は端末内に保存され、他の端末には同期されない（repo にも入れない）。Claude.app は install.sh がダークモードにする。ならないときは、アプリを終了して install.sh を再実行するか、アプリの Settings → Appearance → Dark を選ぶ。
 
 ### 設定を変えたいとき
 

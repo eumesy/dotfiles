@@ -264,13 +264,17 @@ ln -sfn "$PWD/cmux/cmux.json" "$HOME/.config/cmux/cmux.json"
 # 秘密情報が同居するため、symlink で repo に持ち込めない（トークンが漏れる）。そこで該当キー
 # だけを plutil で in-place 書き換えする。plutil は macOS 標準（依存なし）で JSON 形式を保ち、
 # 他キー・トークンは保持、何度実行しても結果は同じ（冪等）。config.json はアプリ初回起動時に
-# 作られるので、未起動の新規端末では存在せずスキップされる（下の手動ステップで再実行を促す）。
+# 作られるので、未起動の新規端末ではこのキーだけのファイルを先に置く（他のキーはアプリが足す想定）。
+# トークンが入るファイルなので、本人だけが読める権限で作る。
 # ※ Claude.app 起動中に書き換えると終了時に上書きされうるため、Claude.app を終了してから
 #    実行するのが安全（反映は次回起動時）。
 CLAUDE_APP_CONFIG="$HOME/Library/Application Support/Claude/config.json"
 if [ -f "$CLAUDE_APP_CONFIG" ]; then
   plutil -replace userThemeMode -string dark "$CLAUDE_APP_CONFIG" \
     || echo "==> Claude.app のダークモード設定に失敗（config.json が不正?）。スキップします"
+else
+  mkdir -p "$(dirname "$CLAUDE_APP_CONFIG")"
+  (umask 077; printf '{"userThemeMode":"dark"}\n' > "$CLAUDE_APP_CONFIG")
 fi
 
 # ---- 18. 自作 CLI（bin/）を ~/.local/bin へ symlink ----
@@ -325,16 +329,11 @@ fi
 echo ""
 echo "done."
 echo ""
-echo "残りの手動ステップ（資格情報は端末ローカルで repo 非同期）:"
-# 手順の実体は MANUAL_STEPS.tsv（SSOT）。README の該当節も同じ TSV から生成している。
-# ここでは action 列だけを実行時に描画する（# 始まりの行・空行は無視）。
-n=0
-while IFS=$'\t' read -r action _detail || [ -n "$action" ]; do
-  case "$action" in ''|'#'*) continue ;; esac
-  n=$((n + 1))
-  printf '  %d. %s\n' "$n" "$action"
-done < MANUAL_STEPS.tsv
+# 人の操作が要るステップ（ログイン・権限の許可）を、未完了のものだけ順に案内する。手順は MANUAL_STEPS.tsv。
+# 端末以外から実行されたときは一覧の表示だけ。ここで失敗しても、セットアップ本体は終わっているので止めない
+echo "残りの手動ステップ:"
+scripts/setup-steps.sh || echo "==> 手動ステップの案内に失敗。scripts/setup-steps.sh を実行してください"
 echo ""
 # 端末でそのままクリックできるよう URL を単独行に出す。#manual-steps は README の該当節に置いた ASCII アンカー
-echo "各ステップの詳細（README）:"
+echo "手順の一覧（README）:"
 echo "  https://github.com/eumesy/dotfiles#manual-steps"

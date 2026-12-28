@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # pre-commit hook（install.sh が git config core.hooksPath scripts/githooks で有効化する）:
-#   - install.sh / APPS.tsv がステージされていたら lint を実行
+#   - install.sh / APPS.tsv / MANUAL_STEPS.tsv / setup-steps.sh がステージされていたら lint を実行
 #   - README の生成元・生成物がステージされていたら README と TSV の同期を検査
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 # here-string で渡す（`echo | grep -q` は pipefail 下で grep 早期終了時に echo が
 # SIGPIPE になり、マッチしても pipeline が非0になって検査を素通りしうるため）
 staged="$(git diff --cached --name-only)"
-if grep -qxE 'install\.sh|APPS\.tsv' <<< "$staged"; then
+if grep -qxE 'install\.sh|APPS\.tsv|MANUAL_STEPS\.tsv|scripts/setup-steps\.sh' <<< "$staged"; then
   scripts/lint-install.sh
 fi
 GENERATED_SET=(APPS.tsv MANUAL_STEPS.tsv README.md scripts/gen-readme.sh)

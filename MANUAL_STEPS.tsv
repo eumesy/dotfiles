@@ -1,19 +1,16 @@
-# install.sh 完了後に各端末で一度だけ実施する手動ステップの SSOT（single source of truth）。
-# ログイン資格情報は端末ローカルに保存され、この repo では同期されないため自動化できない。
+# 自動化しきれず、各端末で一度だけ人の操作（ログイン・権限の許可）が要るステップの SSOT。
+# ログイン資格情報や macOS の許可は端末ローカルにしか保存されず、この repo では同期できない。
 #
-# このファイルから 2 つの出力を生成する（重複して手書きしない）:
-#   - install.sh の完了メッセージ（action 列だけを実行時に描画）
-#   - README「install.sh 完了後の手動ステップ」節（action + detail、scripts/gen-readme.sh が生成）
-# 編集したら scripts/gen-readme.sh を実行して README を再生成する
-# （pre-commit hook が README との同期を --check で検査し、ずれていれば commit を止める）。
+# 使う側:
+#   - scripts/setup-steps.sh（install.sh が最後に呼ぶ）: 未完了のものだけを順に案内する
+#   - README「install.sh 完了後の手動ステップ」節: scripts/gen-readme.sh が生成する
+# 編集したら scripts/gen-readme.sh で README を再生成する（pre-commit hook が同期を検査する）。
 #
-# 形式: TAB 区切り 2 列。# 始まりの行と空行は無視される。
-#   action  <TAB>  detail（詳細を書いた README の節見出し。空でも可）
-VS Code で Settings Sync にログイン	VS Code 設定の管理方針
-claude を起動してログイン	Claude Code グローバル設定
-codex login	OpenAI Codex CLI（検証用 agent）
-Overleaf を clone: git clone https://git.overleaf.com/<projectId>	LaTeX 執筆環境
-Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark	Claude Code グローバル設定
-Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と、Karabiner-Core-Service への System & App Protection Override（macOS 26 以前の Accessibility）の許可を行う。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ	Karabiner-Elements 設定
-Raycast を初回起動し、初期設定と System & App Protection Override（macOS 26 以前の Accessibility）の許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）	
-任意・Mac 2 台を有線で直結して画面共有を使う場合のみ: macos/ethernet-direct.md の手順で設定
+# 形式: TAB 区切り 3 列。# 始まりの行と空行は無視される。
+#   id  <TAB>  title  <TAB>  how（他の節を読まなくても終えられるように、手順をすべて書く）
+# id を足したら、scripts/setup-steps.sh に check_<id> と start_<id> を定義する（lint-install.sh が検査する）。
+claude_login	Claude Code にログイン	ブラウザが開くので、Claude のアカウントで承認する。手動なら `claude auth login`
+codex_login	Codex にログイン	ブラウザが開くので、ChatGPT のアカウント（有料プラン）で承認する。手動なら `codex login`
+vscode_sync	VS Code で Settings Sync を有効にする	VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in を押し、GitHub アカウントでログインする。手元とクラウドの設定のどちらを使うか聞かれたら、クラウド側（Replace Local）を選ぶ
+karabiner	Karabiner-Elements を許可する	アプリの案内に従い、System Settings でドライバ（システム機能拡張）を承認する。続けて Privacy & Security → System & App Protection Override（macOS 26 以前は Accessibility）で Karabiner-Core-Service をオンにする。一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加する。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ
+raycast	Raycast の初期設定	アプリの案内に従って最後まで進め、System Settings の Privacy & Security → System & App Protection Override（macOS 26 以前は Accessibility）で Raycast をオンにする（ウィンドウ配置に必要）。Launch at login はオフにする（自動起動は repo 側で設定済み）

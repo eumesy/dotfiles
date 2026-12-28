@@ -33,15 +33,11 @@ render_apps() {
 }
 
 render_manual_steps() {
-  local n=0 action detail
-  while IFS=$'\t' read -r action detail || [ -n "$action" ]; do
-    case "$action" in ''|'#'*) continue ;; esac
+  local n=0 id title how
+  while IFS=$'\t' read -r id title how || [ -n "$id" ]; do
+    case "$id" in ''|'#'*) continue ;; esac
     n=$((n + 1))
-    if [ -n "${detail:-}" ]; then
-      printf '%d. %s（詳細: 本 README「%s」節）\n' "$n" "$action" "$detail"
-    else
-      printf '%d. %s\n' "$n" "$action"
-    fi
+    printf '%d. **%s**: %s\n' "$n" "$title" "$how"
   done < MANUAL_STEPS.tsv
 }
 
