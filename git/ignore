@@ -6,7 +6,8 @@
 .DS_Store
 .AppleDouble
 .LSOverride
-Icon?
+# カスタムアイコンの実体は「Icon + CR」という名前。Icon? と書くと、macOS の既定（core.ignorecase=true）では icons/ にも一致する
+Icon[[:cntrl:]]
 ._*
 
 # Claude Code の一時ディレクトリ
