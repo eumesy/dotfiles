@@ -162,9 +162,27 @@ Files and Folders で該当項目を有効化する。
 
 ## git
 
-- **GitHub への push は HTTPS、fetch/clone は ssh**（`url.<https>.pushInsteadOf` で push だけ透過的に迂回。install.sh の「6. git」参照）。ssh がプロキシ型サンドボックス（Claude Code 等）を通れないことがあるため。認証は `gh auth login`（未ログインなら install.sh が実行）で取得したトークン（macOS Keychain 保存）を gh の credential helper が供給する。github.com では gh が osxkeychain を置き換え、他ホスト（Overleaf 等）は osxkeychain のまま
-- トークンが Keychain にある都合上、Claude のサンドボックス内からは取り出せず、Claude からの push は承認つきのサンドボックス外実行になる（許容している既知の制限）
-- **diff 表示は git-split-diffs**（Brewfile の `git-split-diffs`）。install.sh の「6. git」が `core.pager` に `git-split-diffs --color | less -RFX` を設定し、`git diff` / `git show` / `git log -p` がターミナル内で GitHub 風の 2 カラム・シンタックスハイライト表示になる（VS Code を開かず端末内で完結）。delta から乗り換えた既存マシンでは、install.sh 再実行で旧 delta 設定（`interactive.diffFilter` / `delta.*`）を撤去する。素の diff に戻したいときは `git --no-pager diff`、長い差分は less でスクロール（`q` で終了）。配色は既定が `dark`。git config の `split-diffs.theme-name`（`github-dark-dimmed` / `arctic` 等）で変えられる
+git の設定は install.sh が行うので、手で設定するものはない。
+
+### GitHub へのログイン
+
+端末ごとに一度だけ必要。install.sh が途中でログインを求めるので、通常はそこで済む。ログイン済みかどうかは `gh auth status` で確認できる。
+
+ログインし直すとき:
+
+1. `gh auth login --hostname github.com --git-protocol https --web --clipboard` を実行する。
+2. 端末にワンタイムコードが表示され、クリップボードにもコピーされる。Enter を押すとブラウザが開く（開かなければ <https://github.com/login/device> を開く）。
+3. コードを貼り付け、Continue → Authorize の順に押す。
+
+### diff の表示
+
+`git diff` / `git show` / `git log -p` は、端末内で左右 2 列・色付きで表示される（[git-split-diffs](https://github.com/banga/git-split-diffs)）。
+
+- 長い差分はスクロールして読み、`q` で閉じる。
+- 通常の表示で見たいとき: `git --no-pager diff`
+- 配色を変えたいとき: `git config --global split-diffs.theme-name github-dark-dimmed`（既定は `dark`。ほかに `arctic` など）
+
+設定の理由（push だけ HTTPS にしている理由など）は [`install.sh`](install.sh) の「6. git」のコメントにある。
 
 ## 自作 CLI（bin/）
 
