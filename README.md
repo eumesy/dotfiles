@@ -13,7 +13,7 @@ Mac のセットアップを 1 コマンドで再現するためのリポジト�
 | Raycast | yes |  |  | ランチャー兼ウィンドウ配置。アプリ内の Launch at login はオフにする（二重起動を防ぐ） |
 | Ghostty |  | yes | [`ghostty/config`](ghostty/config) | ターミナル |
 | cmux |  |  | [`cmux/cmux.json`](cmux/cmux.json)<br>[`ghostty/config`](ghostty/config) | AI エージェント並走用ターミナル。見た目は Ghostty と共通 |
-| Rex |  |  | [`scripts/rex-appearance.sh`](scripts/rex-appearance.sh) | 端末マルチプレクサ。見た目を Ghostty に合わせる（キーは Rex の初期設定のまま） |
+| Rex |  | yes | [`scripts/rex-appearance.sh`](scripts/rex-appearance.sh) | 端末マルチプレクサ。見た目を Ghostty に合わせる（キーは Rex の初期設定のまま） |
 | iTerm |  |  | [`iterm2/profiles.json`](iterm2/profiles.json) | ターミナル |
 | Visual Studio Code |  |  | [`vscode/settings.json`](vscode/settings.json)<br>[`vscode/keybindings.json`](vscode/keybindings.json)<br>[`vscode/extensions`](vscode/extensions) | 普段の同期は Settings Sync が主 |
 | Claude |  |  | [`install.sh`](install.sh) | ダークモードだけを設定 |
@@ -60,7 +60,7 @@ install.sh は最後に、まだ済んでいない手順だけを順に案内す
 6. **Tailscale にログイン**: アプリの案内に従い、System Settings の General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオンにし、Touch ID かパスワードで認証して Done を押す（macOS 14 以前は Privacy & Security で Allow を押して認証する）。VPN 構成の追加を求められたら Allow を押す。続けてメニューバーの Tailscale アイコンからログインし、ブラウザで承認する（他の端末と同じアカウントを使う）。最後にアプリの設定で Start on Login をオフにする（自動起動は repo 側で設定済み）
 7. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration を開き、画面の案内に従って追加する（管理者の認証を求められたら承認する）
 8. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: Tailscale を接続した状態で行う（切断中は、有効にしても完了と判定されない）。ブラウザで開く管理画面の DNS ページ（<https://console.tailscale.com/admin/dns>）で、MagicDNS を Enable にし（有効ならそのまま）、続けて HTTPS Certificates の Enable HTTPS を押して、端末名と tailnet の DNS 名が公開台帳に載ることの確認に同意する。知られたくない端末名があれば、その前に Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名する。tailnet 全体の設定なので、1 台で済ませれば他の端末では不要
-9. **Rex の見た目を Ghostty に合わせる**: Rex が開くので、初回の案内が出たら最後まで進める。端末の表示に従い、Rex の設定（`Cmd+,`）→ General の Remote Control をオンにして Enter を押すと、フォント・ダーク固定・テーマが自動で設定される。続けて Remote Control をオフに戻して Enter を押す（オンの間は、他のプログラムからも Rex を操作できるため）。手動で始めるなら `~/dotfiles/scripts/rex-appearance.sh apply`。背景の透過は install.sh が設定済みで、Rex を開き直すと反映される
+9. **Rex の見た目を Ghostty に合わせる**: Rex が開くので、初回の案内が出たら最後まで進める。端末の表示に従い、Rex の設定（`Cmd+,`）→ General の Remote Control をオンにして Enter を押すと、フォント・ダーク固定・テーマが自動で設定される。続けて Remote Control をオフに戻して Enter を押す（オンの間は、他のプログラムからも Rex を操作できるため）。手動で始めるなら `~/dotfiles/scripts/rex-appearance.sh apply`。背景の透過は install.sh が設定済みで、Rex を `Cmd+Q` で終了して開き直すと反映される（ウィンドウを閉じるだけでは反映されない）
 
 <!-- MANUAL_STEPS:END -->
 
@@ -111,7 +111,7 @@ git -C ~/dotfiles pull --rebase --autostash && ~/dotfiles/install.sh
 - **ログイン時に起動するアプリを変える**: `login` 列を変える。次回のログインから効く。アプリ側の Launch at login はオフにする（二重起動を防ぐ）。システム設定のログイン項目には、まとめて `dotfiles-login-apps.sh` と表示される。
 - **Dock に追加する**: `dock` 列を `yes` にし、各端末で install.sh を再実行する（再実行を促す通知は出ない）。`-` に戻しても Dock からは消えないので、手で外す。
 - **アプリを追加する**: [`Brewfile`](Brewfile) と APPS.tsv に 1 行ずつ足し、各端末で install.sh を再実行する。`app` 列には `/Applications` 内の名前を `.app` を除いて書く。macOS 標準アプリは Brewfile に書かず、`login` 列は `-` にする（ログイン時の起動には対応していない）。
-- **Rex の見た目を変える**: フォント・テーマ・背景の透過は [`ghostty/config`](ghostty/config) に従う。変えたら、各端末で install.sh を再実行し、最後の案内に従って Rex に反映する（再実行を促す通知は出ない。透過は Rex を開き直すと反映される）。
+- **Rex の見た目を変える**: フォント・テーマ・背景の透過は [`ghostty/config`](ghostty/config) に従う。変えたら、各端末で install.sh を再実行し、最後の案内に従って Rex に反映する（再実行を促す通知は出ない。透過は Rex を `Cmd+Q` で終了して開き直すと反映される）。
 
 ## VS Code 設定の管理方針
 

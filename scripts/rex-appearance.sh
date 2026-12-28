@@ -3,7 +3,7 @@
 # Rex（端末マルチプレクサ）の見た目を ghostty/config に合わせる。キーは Rex の初期設定のまま。
 #
 # 使い方:
-#   scripts/rex-appearance.sh window   # 透過率だけを設定（人の操作は不要。install.sh が呼ぶ。反映は Rex の次回起動時）
+#   scripts/rex-appearance.sh window   # 透過率だけを設定（人の操作は不要。install.sh が呼ぶ。反映は Rex を Cmd+Q で終了して開き直したとき）
 #   scripts/rex-appearance.sh apply    # フォント・ダーク固定・テーマを設定（Remote Control のオン・オフは人が行う）
 #   scripts/rex-appearance.sh check    # すべて適用済みで、Remote Control がオフなら 0（常時オンの運用は想定しない）
 #
