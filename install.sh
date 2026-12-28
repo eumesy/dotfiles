@@ -37,11 +37,56 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 echo "==> brew bundle..."
 brew bundle --file=Brewfile
 
-# ---- 3. TeX 初期設定（mactex-no-gui は Brewfile 経由でインストール済み）----
+# ---- 3. TeX の設定と更新（mactex-no-gui は Brewfile 経由でインストール済み）----
+# TeX Live のツリーを自分の所有にし、tlmgr を sudo なしで使う（/opt/homebrew と同じ形）。パスワードが要るのは
+# 自分の所有でないファイルがあるときだけ（初回、年次版の入れ替え後、sudo で tlmgr を使った後）。
+# 1 人で使う Mac が前提。自分の権限で書き換えられるので、TeX のコマンドを sudo で実行しないこと。
+# sudoers の NOPASSWD は、tlmgr 経由で任意のコマンドを root で動かせてしまうため使わない。
+# 更新は一覧（--list、変更なし）で差分を確かめ、あるときだけ行う
+setup_tex() {
+  local root local_tree foreign paper list pending
+  # 環境変数の TEXMFROOT 等は kpsewhich の結果を上書きするので外す。chown -R に渡すため、想定外のパスなら何もしない
+  root="$(env -u TEXMFROOT -u TEXMFLOCAL kpsewhich -var-value=TEXMFROOT || true)"
+  local_tree=/usr/local/texlive/texmf-local
+  if [[ ! "$root" =~ ^/usr/local/texlive/20[0-9][0-9]$ ]] || [ ! -d "$root" ] || [ ! -d "$local_tree" ]; then
+    echo "==> Unexpected TeX Live location: '$root'. Skipping TeX setup"
+    return 0
+  fi
+
+  # tlpdb などの 1 ファイルでは、sudo で混ざった root 所有を検出できないため全体を見る（約 26 万件で 2 秒ほど）。
+  # symlink の置き換えに要るのは親ディレクトリの権限なので、symlink 自体の所有者は見ない
+  foreign="$(find "$root" "$local_tree" ! -type l ! -user "$(id -un)" -print -quit)"
+  if [ -n "$foreign" ]; then
+    echo "==> Making TeX Live writable without sudo (asks for your password)..."
+    if ! sudo chown -R "$(id -un)" "$root" "$local_tree"; then
+      echo "==> Could not change the owner of TeX Live. Skipping TeX setup; re-run install.sh to try again"
+      return 0
+    fi
+  fi
+
+  if ! paper="$(tlmgr paper)"; then
+    echo "==> Could not check the TeX paper size"
+  elif grep -qv ': a4$' <<<"$paper"; then
+    tlmgr paper a4 || echo "==> Failed to set the TeX paper size to a4"
+  fi
+
+  echo "==> Checking TeX Live updates..."
+  if ! list="$(tlmgr --machine-readable update --list --self --all)"; then
+    echo "==> Could not check TeX Live updates (see the message above). Skipping"
+    return 0
+  fi
+  # 2 列目が状態。d=削除 u=更新 a=自動追加。f（手元で削除済み）と r（手元が新しい）は更新しても残るので数えない
+  pending="$(awk -F'\t' '$2 ~ /^[dua]$/ { n++ } END { print n + 0 }' <<<"$list")"
+  if [ "$pending" -eq 0 ]; then
+    echo "==> TeX Live is up to date"
+    return 0
+  fi
+  echo "==> Updating TeX Live ($pending packages)..."
+  tlmgr update --self --all || echo "==> TeX Live update failed. Re-run install.sh to try again"
+}
 if [ -x /Library/TeX/texbin/tlmgr ]; then
   eval "$(/usr/libexec/path_helper)"
-  sudo tlmgr update --self --all || true
-  sudo tlmgr paper a4 || true
+  setup_tex
 fi
 
 # ---- 4. VS Code extensions ----

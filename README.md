@@ -88,7 +88,7 @@ install.sh は最後に、まだ済んでいないものだけを順に案内す
 - 設定ファイルの**内容**の変更（zshrc の中身など）は symlink 経由なので pull だけで反映される。Settings Sync などが書き込んだ未 commit の差分は autostash が退避・復元する。
 - **Claude 設定（eumesy/claude）は無人で全端末に反映される**設計（自分専用 repo であることを前提に許容）。その代わり、反映されたことは下記の通知で必ず知らせる。
 - 人の対応・確認が要る事象だけ macOS 通知が出る:
-  - **構成**が変わる更新（install.sh / Brewfile の変更）を取り込んだとき → install.sh を再実行する（冪等。TeX 環境がある端末では tlmgr の更新に sudo パスワードと時間を要する）。
+  - **構成**が変わる更新（install.sh / Brewfile の変更）を取り込んだとき → install.sh を再実行する（冪等。TeX は更新があるときだけ更新する。sudo パスワードを求められるのは、初回、TeX の年次版が変わったとき、`sudo tlmgr` を使った後だけ）。
   - Claude 設定（settings.json / skills / CLAUDE.md）の更新を取り込んだとき → `git log` で内容を確認する。
   - pull がコンフリクトしたとき → 手動で解消する。`vscode/` 配下は Settings Sync が同期した側（新しい方）を正として解消し、commit し直す。それ以外は通常どおり内容を見て解消する。
 - main にいる端末だけ pull する（作業ブランチ・detached HEAD の端末では何もしない）。fetch できない（オフライン等）ときは何もせず、記録は `~/Library/Logs/com.eumesy.dotfiles-auto-sync.log` に残る。
@@ -236,6 +236,7 @@ Ghostty での操作:
 執筆は VS Code + LaTeX Workshop で、Overleaf 同等の操作感になるよう設定してある。
 
 - **ビルド**: 各プロジェクトの `latexmkrc` に一元化（例: ISCIE 原稿は platex → dvipdfmx、SyncTeX 有効）。ローカル（MacTeX、brew cask `mactex-no-gui`）と Overleaf で同一のビルドになる
+- **TeX Live の所有者と更新**: install.sh は `sudo chown -R <自分> /usr/local/texlive/<年> /usr/local/texlive/texmf-local` を実行し、TeX Live を root ではなく自分の所有にする（自分の所有でないファイルがあるときだけ。パスワードを求められるのはこのため）。以後の更新やパッケージ追加は sudo なしの `tlmgr` で行う。`sudo tlmgr` を使うと root 所有のファイルが混ざり、次の install.sh でまたパスワードを求められる。自分の権限で動くプログラムが TeX の実行ファイルを書き換えられる状態になるので、`tlmgr` に限らず TeX のコマンドは sudo で実行しない（1 人で使う Mac が前提）
 - **エディタ操作**: `⌘S` / `C-x C-s` = 保存で自動ビルド、`⌘Enter` / `Ctrl+.` = 手動ビルド（完了後 PDF がカーソル行へ自動スクロール）、PDF 上のダブルクリック = ソースの該当行へジャンプ、`⌥;` = 行コメントのトグル、.tex はソフトラップ表示
 - **PDF 表示**: LaTeX Workshop のタブ内ビューアに一本化（前述の「拡張機能の依存・競合メモ」参照）
 - **数式プレビュー**: 数式にマウスホバーでポップアップ表示（LaTeX Workshop 標準）。さらに自作拡張 `latex-auto-mathpreview`（`vscode/extensions/`）が、.tex を開いたとき Math Preview Panel を自動で開いて **.tex エディタの直下**に配置し（右列の PDF を侵食しない）、フォーカスをエディタに戻す。カーソルが数式内にある間、パネルにライブレンダリングされる。プレビューは MathJax レンダリングのため実 TeX と差異があり、`vscode/latex-preview-macros.tex` にプレビュー専用の吸収マクロを定義してある（settings.json の `latex-workshop.hover.preview.newcommand.newcommandFile` が参照。実ビルドには無関係）: (1) MathJax が知らないコマンド（`\mathds`, `\textsc` 等）の見た目代替、(2) 負スペース（`\!` 等）・lap 系（`\mathclap` 等）の無効化 — 行頭・行末にあると MathJax の SVG が数式の端をクリップして見切れるため。副作用としてプレビューの字間は実 PDF よりやや広めになる。マクロファイルは保存すれば次のレンダリングから反映（Reload Window 不要）。newcommandFile の絶対パスはマシン依存（`/Users/sho` 前提。存在しないマシンでは黙って無効になるだけでエラーにはならない）。mathtools 系（`\coloneqq` 等）は同 `hover.preview.mathjax.extensions` で対応。プレビューは MathJax レンダリングのため、MathJax が知らないパッケージ由来コマンド（`\mathds`, `\textsc` 等）の見た目代替を `vscode/latex-preview-macros.tex` に定義してある（settings.json の `latex-workshop.hover.preview.newcommand.newcommandFile` が参照。実ビルドには無関係）。mathtools 系（`\coloneqq` 等）は同 `hover.preview.mathjax.extensions` で対応
