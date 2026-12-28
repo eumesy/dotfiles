@@ -207,8 +207,6 @@ defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "dotfiles-d
 
 # ---- 15. 自動同期 LaunchAgent（1 時間ごとに dotfiles / claude repo を pull）----
 # 実体は scripts/dotfiles-auto-sync.sh（README「複数 Mac での運用」参照）。
-# scripts/auto-sync.sh は旧名の互換 symlink。旧 plist を登録済みの端末が、install.sh を
-# 再実行するまで同期を続けられるように残している（全端末で再実行したら削除してよい）
 # 登録は legacy な load/unload でなく bootstrap/bootout を使う（bootout → bootstrap で冪等）。
 # GUI セッション外（ssh 等）だと bootstrap は失敗しうるので、install.sh 全体は止めず警告に留める
 place_launch_agent com.eumesy.dotfiles-auto-sync
