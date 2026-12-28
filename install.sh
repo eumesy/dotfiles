@@ -394,6 +394,14 @@ if command -v rex >/dev/null 2>&1 && command -v codex >/dev/null 2>&1; then
   fi
 fi
 
+# ---- 22. macOS: Keyboard navigation を ON にする ----
+# ダイアログのボタンを Tab / Shift+Tab で移動し、Space で押せるようにする。遠隔操作（Screen Sharing）で
+# マウスクリックが効かないときの代替手段。System Settings → Keyboard → Keyboard navigation と同じ設定で、
+# Accessibility の Full Keyboard Access とは別物。
+# 値は macOS 14 以降の ON である 2 を使う。よく見る 3 は macOS 13 以前の値（nix-darwin の
+# system.defaults.NSGlobalDomain.AppleKeyboardUIMode の説明による）
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
+
 echo ""
 echo "done."
 echo ""

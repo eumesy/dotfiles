@@ -135,6 +135,10 @@ git -C ~/dotfiles pull --rebase --autostash && ~/dotfiles/install.sh
 - **キーボードの種類は、物理 US 配列なら ANSI を選ぶ**: 日本語を入力する場合も ANSI のままでよい。JIS を選ぶと `@` や `[` などの記号が刻印とずれる。選び直すときは、Karabiner-Elements の設定の Virtual Keyboard を開く。この選択は全 Mac で共有される。
 - **設定を変えたとき**: 設定画面での変更は [`karabiner/`](karabiner/) の差分として現れるので、commit & push する。
 
+## ダイアログのキーボード操作
+
+マウスクリックが効かないとき（Screen Sharing での遠隔操作中など）は、Tab / Shift+Tab でボタンを選び、Space で押す。効かないときは、System Settings → Keyboard の Keyboard navigation がオンか確かめ、対象のアプリを起動し直す。macOS の権限ダイアログで効かないときは、ログアウトして入り直す。
+
 ## Claude Code グローバル設定
 
 CLI と設定は install.sh が導入する。設定の実体は別リポジトリ [eumesy/claude](https://github.com/eumesy/claude) にあり、`~/.claude/` から symlink で参照している。
