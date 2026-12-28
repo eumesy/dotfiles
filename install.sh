@@ -375,12 +375,6 @@ if [ ! "$KARABINER_DIR" -ef "$PWD/karabiner" ]; then  # -ef: 実体が同じか�
   fi
 fi
 
-# ---- 21. Rex: 背景の透過率を Ghostty に合わせる ----
-# フォントとテーマは Rex 側の操作が要るので、最後の手動ステップ（rex_appearance）で設定する。
-# 仕組みは scripts/rex-appearance.sh の冒頭コメント。
-# ※ 反映は Rex を Cmd+Q で終了して開き直したとき
-scripts/rex-appearance.sh window || echo "==> Rex の透過率の設定に失敗。スキップします"
-
 echo ""
 echo "done."
 echo ""

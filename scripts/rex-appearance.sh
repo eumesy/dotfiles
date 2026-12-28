@@ -3,19 +3,17 @@
 # Rex（端末マルチプレクサ）の見た目を ghostty/config に合わせる。キーは Rex の初期設定のまま。
 #
 # 使い方:
-#   scripts/rex-appearance.sh window   # 透過率だけを設定（人の操作は不要。install.sh が呼ぶ。反映は Rex を Cmd+Q で終了して開き直したとき）
 #   scripts/rex-appearance.sh apply    # フォント・ダーク固定・テーマを設定（Remote Control のオン・オフは人が行う）
 #   scripts/rex-appearance.sh check    # すべて適用済みで、Remote Control がオフなら 0（常時オンの運用は想定しない）
 #
 # 仕組み:
-#   - フォント・テーマ・不透明度の値は ghostty/config から読む（SSOT。1 キー 1 行の単純な値だけに対応）。
+#   - フォントとテーマの値は ghostty/config から読む（SSOT。1 キー 1 行の単純な値だけに対応）。
 #     テーマの色は Ghostty.app 同梱のファイルを Rex に取り込ませる。取り込みのたびに Rex のテーマが 1 つ
 #     増えるので、選択中のテーマが同じ名前なら取り込まない。
 #   - 見た目は Rex の init.lua では設定できない（キーなどの設定用）。apply は Rex の公式アクション（rex do）を使う。
 #     これは Rex の設定 Remote Control がオンの間しか受け付けられない。オンの間は他のプログラムからも Rex を
 #     操作できるため、自動では切り替えず、人が一時的にオンにして、終わったらオフに戻す。
-#   - 透過率にはアクションが無いので、アプリの設定（defaults）に直接書く。Rex 1.0.2 で調べた内部キーなので、
-#     将来の版で変わりうる。ブラーは Ghostty と単位が違い換算できないため、Rex の標準値のままにする。
+#   - 背景の透過は、内部キーを書いても効かなかったので設定しない（https://github.com/eumesy/dotfiles/issues/2）。
 #
 # 依存: Rex.app と rex（Brewfile の rex-app）、Ghostty.app、defaults・plutil・base64・open（macOS 標準）
 set -euo pipefail
@@ -117,7 +115,6 @@ apply() {
   local font theme client
   trap warn_if_remote_control_is_on EXIT
   trap 'exit 130' INT
-  window_is_applied || window
   if ! is_applied; then
     font="$(ghostty_value font-family)"
     theme="$(ghostty_value theme)"
@@ -135,30 +132,8 @@ apply() {
   ask_remote_control OFF
 }
 
-window_transparency() {
-  local opacity
-  opacity="$(ghostty_value background-opacity)" || return 1
-  awk -v o="$opacity" 'BEGIN { if (o !~ /^(0?\.[0-9]+|[01](\.0*)?)$/) exit 1; printf "%.0f", (1 - o) * 100 }' \
-    || { echo "rex-appearance: unexpected background-opacity: $opacity" >&2; return 1; }
-}
-
-window() {
-  local transparency
-  transparency="$(window_transparency)"
-  defaults write "$REX_DOMAIN" Workspace.usesAdvancedCustomization -bool true  # オフだと透過率が使われない
-  defaults write "$REX_DOMAIN" Workspace.windowTransparencyPercent -int "$transparency"
-}
-
-window_is_applied() {
-  local transparency
-  transparency="$(window_transparency)" || return 1
-  [ "$(rex_pref Workspace.usesAdvancedCustomization)" = 1 ] || return 1
-  [ "$(rex_pref Workspace.windowTransparencyPercent)" = "$transparency" ]
-}
-
 case "${1:-}" in
-  window) window ;;
   apply) apply ;;
-  check) window_is_applied && is_applied && ! remote_control_is_on ;;
-  *) echo "usage: scripts/rex-appearance.sh window|apply|check" >&2; exit 2 ;;
+  check) is_applied && ! remote_control_is_on ;;
+  *) echo "usage: scripts/rex-appearance.sh apply|check" >&2; exit 2 ;;
 esac
