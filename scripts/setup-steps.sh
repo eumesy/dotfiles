@@ -77,6 +77,9 @@ check_tailscale_dns() {
 }
 start_tailscale_dns() { open_and_wait "$TAILSCALE_DNS_URL"; }
 
+check_rex_appearance() { scripts/rex-appearance.sh check; }
+start_rex_appearance() { scripts/rex-appearance.sh apply; }
+
 # アプリの内部設定なので、将来の版で変わりうる（読めないときはオンとみなし、注意を表示する）
 tailscale_start_on_login_is_off() {
   [ "$(defaults read io.tailscale.ipn.macsys TailscaleStartOnLogin 2>/dev/null)" = 0 ]
