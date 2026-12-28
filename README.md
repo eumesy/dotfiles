@@ -16,7 +16,7 @@ Mac のセットアップを 1 コマンドで再現するためのリポジト�
 | iTerm |  |  | [`iterm2/profiles.json`](iterm2/profiles.json) | ターミナル |
 | Visual Studio Code |  |  | [`vscode/settings.json`](vscode/settings.json)<br>[`vscode/keybindings.json`](vscode/keybindings.json)<br>[`vscode/extensions`](vscode/extensions) | 普段の同期は Settings Sync が主 |
 | Claude |  |  | [`install.sh`](install.sh) | ダークモードのみ設定（設定ファイルに秘密情報が同居するため repo に置かない） |
-| Karabiner-Elements |  | yes |  | キー remap。設定は repo 未管理 |
+| Karabiner-Elements |  | yes | [`karabiner`](karabiner) | キー remap（Emacs 風キーバインド、左右 Command 単体で英数 / かな など） |
 | ChatGPT |  |  |  |  |
 | Obsidian |  |  |  |  |
 | Screen Sharing |  | yes |  | macOS 標準の画面共有 |
@@ -58,7 +58,7 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 3. codex login（詳細: 本 README「OpenAI Codex CLI（検証用 agent）」節）
 4. Overleaf を clone: git clone https://git.overleaf.com/<projectId>（詳細: 本 README「LaTeX 執筆環境」節）
 5. Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark（詳細: 本 README「Claude Code グローバル設定」節）
-6. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う
+6. Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ（詳細: 本 README「Karabiner-Elements 設定」節）
 7. Raycast を初回起動し、初期設定とアクセシビリティの許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）
 8. 任意・Mac 2 台を有線で直結して画面共有を使う場合のみ: macos/ethernet-direct.md の手順で設定
 
@@ -118,6 +118,12 @@ install.sh は冪等（何度実行しても安全）に保つ規約で、非冪
 - 自作拡張 `latex-auto-mathpreview`（`vscode/extensions/`）は **LaTeX Workshop 依存**
   （そのコマンド `latex-workshop.showMathPreviewPanel` を呼ぶだけの薄いラッパー）。
   LaTeX Workshop が無い環境では何もしない（エラーにもならない）
+
+## Karabiner-Elements 設定
+
+- **キーボードの種類は、物理 US 配列のキーボードなら ANSI を選ぶ**（初回起動時の「Please select the keyboard type you'd like to use」、または設定の Virtual Keyboard）。決めるのは物理キーの配列であって、入力ソースではない。日本語をかな漢字変換で打つ場合も、英文と頻繁に切り替える場合も ANSI のままでよい。JIS を選ぶと `@` や `[` などの記号が刻印とずれる。この選択も `karabiner.json` に保存され、全 Mac で共有される（現在は ANSI）。
+- `~/.config/karabiner` は [`karabiner/`](karabiner/) への symlink（install.sh が作成）。ファイル単体ではなくディレクトリごと張るのは、`karabiner.json` 単体の symlink だと Karabiner が変更を検知できないため。
+- Karabiner の設定画面での変更は repo の差分として現れるので、commit & push する。Karabiner が自動で作るバックアップ（`automatic_backups/`）は git 管理しない。
 
 ## Claude Code グローバル設定
 

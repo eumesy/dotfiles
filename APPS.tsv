@@ -5,7 +5,7 @@ cmux	-	-	cmux/cmux.json ghostty/config	AI エージェント並走用ターミ�
 iTerm	-	-	iterm2/profiles.json	ターミナル
 Visual Studio Code	-	-	vscode/settings.json vscode/keybindings.json vscode/extensions	普段の同期は Settings Sync が主
 Claude	-	-	install.sh	ダークモードのみ設定（設定ファイルに秘密情報が同居するため repo に置かない）
-Karabiner-Elements	-	yes	-	キー remap。設定は repo 未管理
+Karabiner-Elements	-	yes	karabiner	キー remap（Emacs 風キーバインド、左右 Command 単体で英数 / かな など）
 ChatGPT	-	-	-	-
 Obsidian	-	-	-	-
 Screen Sharing	-	yes	-	macOS 標準の画面共有

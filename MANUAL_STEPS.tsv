@@ -14,6 +14,6 @@ claude を起動してログイン	Claude Code グローバル設定
 codex login	OpenAI Codex CLI（検証用 agent）
 Overleaf を clone: git clone https://git.overleaf.com/<projectId>	LaTeX 執筆環境
 Claude.app 未起動ならダークモード未適用: 起動後に install.sh 再実行、または Settings → Appearance → Dark	Claude Code グローバル設定
-Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う
+Karabiner-Elements を初回起動し、ドライバ（システム機能拡張）の承認と Input Monitoring の許可を行う。キーボードの種類を聞かれたら、物理 US 配列なら ANSI を選ぶ	Karabiner-Elements 設定
 Raycast を初回起動し、初期設定とアクセシビリティの許可（ウィンドウ配置に必要）を行う。Launch at login はオフにする（自動起動は APPS.tsv の login 列が担う）	
 任意・Mac 2 台を有線で直結して画面共有を使う場合のみ: macos/ethernet-direct.md の手順で設定

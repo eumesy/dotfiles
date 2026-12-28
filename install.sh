@@ -297,6 +297,31 @@ place_launch_agent com.eumesy.dotfiles-login-apps
 # 旧方式（Raycast 専用の LaunchAgent）を撤去する。残っていると二重に起動される
 rm -f "$HOME/Library/LaunchAgents/com.eumesy.raycast-at-login.plist"
 
+# ---- 20. Karabiner-Elements 設定を symlink ----
+# karabiner.json 単体ではなくディレクトリごと張る。ファイル単体の symlink だと Karabiner が変更を
+# 検知できない（公式: https://karabiner-elements.pqrs.org/docs/manual/misc/configuration-file-path/）。
+# リンク先が変わったときだけ、新しい場所を監視させるため常駐プロセスを再起動する。ラベルは
+# バージョンで変わる（末尾に -v3 が付く等）ので検索する。未起動の新規端末では見つからず、案内だけ出す
+KARABINER_DIR="$HOME/.config/karabiner"
+if [ ! "$KARABINER_DIR" -ef "$PWD/karabiner" ]; then  # -ef: 実体が同じか（~/dotfiles 経由の実行でも一致する）
+  if [ -d "$KARABINER_DIR" ] && [ ! -L "$KARABINER_DIR" ]; then
+    karabiner_backup="$KARABINER_DIR.bak"
+    # 退避先が既にあると mv はその中へ移動してしまうので、別名にする
+    [ ! -e "$karabiner_backup" ] || karabiner_backup="$karabiner_backup.$(date +%Y%m%d%H%M%S)"
+    echo "==> Backing up existing ~/.config/karabiner -> $karabiner_backup"
+    mv "$KARABINER_DIR" "$karabiner_backup"  # .bak
+  fi
+  mkdir -p "$HOME/.config"
+  ln -sfn "$PWD/karabiner" "$KARABINER_DIR"
+  karabiner_label="$(launchctl list | awk '$3 ~ /Karabiner-Console-User-Server/ { print $3; exit }' || true)"
+  if [ -n "$karabiner_label" ]; then
+    launchctl kickstart -k "gui/$(id -u)/$karabiner_label" \
+      || echo "==> Karabiner の再起動に失敗。手動で実行してください: launchctl kickstart -k gui/$(id -u)/$karabiner_label"
+  else
+    echo "==> Karabiner の常駐プロセスが見つかりません。起動中なら Karabiner-Elements を再起動してください（未起動なら不要）"
+  fi
+fi
+
 echo ""
 echo "done."
 echo ""
