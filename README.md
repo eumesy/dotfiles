@@ -34,23 +34,21 @@ git clone https://github.com/eumesy/dotfiles.git ~/ghq/github.com/eumesy/dotfile
 ~/ghq/github.com/eumesy/dotfiles/install.sh   # ~/dotfiles symlink も作られる
 ```
 
-install.sh が導入するもの:
+install.sh が導入するもの（何度でも再実行可）:
 
-- [`Brewfile`](Brewfile) にあるアプリとツール
+- [`Brewfile`](Brewfile) のアプリとツール
 - VS Code の拡張
 - 各種の設定ファイル
-- 研究用のリポジトリ eumesy/research-env（`~/ghq` 配下に clone する。自動同期の対象外なので、更新は手動で pull する）
+- 研究用リポジトリ eumesy/research-env（`~/ghq` 配下に clone. 自動同期の対象外.）
 
-途中で失敗したときや設定を更新したときは、何度でも実行し直してよい。
+初回の注意:
 
-初回だけ注意すること:
-
-- **MacTeX に時間がかかる**: ダウンロードとインストールが終わるまで待つ。
-- **GitHub へのログインで一度止まる**: 次の順に操作する。端末でのパスワード入力は要らない。
-  1. 端末の表示に従って Enter を押すと、ブラウザが開く。
-  2. ブラウザで GitHub に未ログインなら、ログインする。
-  3. ワンタイムコードを貼り付けて承認する（コードはコピー済み）。
-- **先に開いていた端末には zsh の設定が効いていない**: 新しいタブを開くか、それぞれの端末（Rex のセッションを含む）で `exec zsh -l` を実行する。
+- **MacTeX**: 導入に時間がかかる.
+- **GitHub へのログイン**: 途中で一度止まる. 端末でのパスワード入力は不要.
+  1. 端末で Enter → ブラウザが開く.
+  2. GitHub に未ログインならログイン.
+  3. ワンタイムコード（コピー済み）を貼り付けて承認.
+- **先に開いていた端末（Rex のセッションを含む）**: zsh の設定が未反映. 新しいタブを開くか `exec zsh -l`.
 
 <!-- install.sh の完了メッセージがこのアンカーにリンクしている -->
 <a name="manual-steps"></a>
