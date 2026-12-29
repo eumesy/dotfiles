@@ -51,7 +51,7 @@ start_vscode_sync() { open_app "Visual Studio Code"; }
 check_chrome_ai_profile() { is_confirmed chrome_ai_profile; }
 start_chrome_ai_profile() {
   open -a "Google Chrome" || return 1
-  confirm_done chrome_ai_profile "Is the AI profile set up as above (own color, sync off, not signed in to Chrome or any Google site)?"
+  confirm_done chrome_ai_profile "AI profile: distinct color and signed out of both Chrome and Google websites?"
 }
 
 # 判定できるのはドライバの許可だけ（System & App Protection Override の許可は外部から読めない）

@@ -73,14 +73,13 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
 3. **Codex にログイン**: ブラウザで ChatGPT のアカウント（有料プラン）で承認. 手動: `codex login`
 4. **Antigravity CLI（Gemini）にログイン**: ブラウザで Google アカウントで承認. 手動: `agy login`
 5. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in → GitHub アカウントでログイン. 手元とクラウドのどちらを使うか聞かれたらクラウド側（Replace Local）
-6. **Chrome に AI 用のプロファイルを作る**: 普段のプロファイルと分け、Google には一切ログインしない. 完了は自動で判定されず、端末で `yes` と答えると記録される. あとで確認し直す: `rm ~/.local/state/dotfiles/setup-steps/chrome_ai_profile` → `~/dotfiles/scripts/setup-steps.sh`
-    1. Chrome を初めて開いたときは、初期設定の案内を最後まで進めて普段用のプロファイルを用意（ログインや既定ブラウザの選択は好みで）
-    2. 右上のプロファイルのアイコンをクリック（起動時にプロファイルの選択画面が出たら、その一覧を見る）. 一覧に `AI` があれば新しく作らず、それを開いて下の「`AI` のウィンドウで確認」へ
-    3. 無ければ Add Chrome Profile（「Chrome プロファイルを追加」）→ Continue without an account（「アカウントなしで続行」. 版によっては Stay signed out「ログアウト状態を保持」）
-    4. 名前を `AI` にし、普段と違う色を選ぶ → Done（「完了」）
-    5. 以後もこのプロファイルでは、Chrome へのログインと同期の勧めを断り、Gmail や YouTube など Google の Web サービスにもログインしない
-    6. `AI` のウィンドウで確認: 色が普段と違う（変更は `chrome://settings/manageProfile`）、`chrome://settings/people` が未ログインで同期もオフ、<https://www.google.com> の右上が Sign in（「ログイン」）のまま. ログイン済みなら、`chrome://settings/people` と <https://www.google.com> 右上のアイコンの両方からログアウトして、もう一度確認
-    7. すべて満たしたら、端末に戻り、`Type yes to confirm` の表示に `yes` と入力して Enter
+6. **Chrome に AI 用のプロファイルを作る**: 普段用と分け、`AI` では Google にログインしない. 再確認は `rm ~/.local/state/dotfiles/setup-steps/chrome_ai_profile` → `~/dotfiles/scripts/setup-steps.sh`
+    1. Chrome の初回起動時は、先に普段用のプロファイルを作る
+    2. 右上のプロファイル一覧で `AI` を開く. なければ「Chrome プロファイルを追加」→「アカウントなしで続行」→ 名前を `AI` にする
+    3. 普段用と違う色を選ぶ（`chrome://settings/manageProfile`）
+    4. `AI` で Chrome にサインインしていないことを確認（`chrome://settings/people` に「Sign in to Chrome」）
+    5. 同じプロファイルで Google アカウントにログインしていないことを確認（<https://www.google.com> 右上に「ログイン」）
+    6. 端末で `yes` と入力して完了を記録する
 7. **Karabiner-Elements を許可する**: アプリの案内に従って許可
     1. System Settings でドライバ（システム機能拡張）を承認
     2. System Settings → Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオン
