@@ -40,7 +40,7 @@ install.sh が導入するもの（何度でも再実行可）:
 - [`Brewfile`](Brewfile) のアプリとツール
 - VS Code の拡張
 - 各種の設定ファイル
-- 研究用リポジトリ eumesy/research-env（`~/ghq` 配下に clone. 自動同期の対象外.）
+- 研究用リポジトリ eumesy/research-env（`~/ghq` 配下に clone）
 
 初回の注意:
 
@@ -118,13 +118,15 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
   - ユーザー名: `git`
   - パスワード: Account Settings → Git integration tokens で発行したトークン. 入力は初回だけ（Keychain に保存）.
 - **Mac 2 台を有線で直結して画面共有**: [`macos/ethernet-direct.md`](macos/ethernet-direct.md)
+- **論文執筆の環境を整える**（常時起動の Mac、手元の Mac、iPhone・iPad）: 「[論文執筆の環境](#paper-workflow)」
 
 ## 複数 Mac での運用（変更の同期）
 
-同期の経路は 3 つ:
+同期の経路は 4 つ:
 
 - この repo
 - [eumesy/claude](https://github.com/eumesy/claude)（Claude Code の設定）
+- eumesy/research-env（作業中の変更か未 push の commit がある端末では更新されない）
 - VS Code の Settings Sync
 
 ### 変更した端末側
@@ -139,6 +141,7 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
 | 通知の内容 | すること |
 |---|---|
 | 構成が変わる更新を取り込んだ | `~/dotfiles/install.sh` を再実行（パスワードを聞かれることがある） |
+| PDF プレビューの更新を取り込んだ | `~/dotfiles/install.sh` を再実行 |
 | Claude 設定の更新を取り込んだ | 通知のコマンドで内容を確認（設定は反映済み） |
 | pull が失敗した | 下の「コンフリクトの解消」 |
 | 未 commit 差分の復元がコンフリクトした | 通知の repo で該当ファイルを直し、`git add <ファイル>` → `git stash drop`. 残った変更は commit & push |
@@ -382,3 +385,35 @@ VS Code と LaTeX Workshop で、Overleaf に近い操作感.
 
 - git で同期. 最初の clone は「[install.sh 完了後の手動ステップ](#manual-steps)」の「必要になったときだけ」.
 - 共著者が Overleaf 上でコメントや添削をしている間は push しない. コメントの位置がずれたり消えたりする.
+
+<!-- install.sh の完了メッセージがこのアンカーにリンクしている -->
+<a name="paper-workflow"></a>
+
+## 論文執筆の環境
+
+原稿と AI は常時起動の Mac で動かし、手元の Mac・iPhone・iPad の Orca から操作する. 設定する機器のところだけを読む.
+
+### 常時起動の Mac
+
+1. **スリープを止める**: ターミナルで `sudo pmset -c sleep 0`. 電源につないでいる間だけ有効. 画面は消える.
+2. **PDF のプレビューを動かす**: ほかの機器から論文の PDF を見られるようにする. 先に[手動ステップ](#manual-steps)の Tailscale の 3 件を済ませる.
+    1. 設定ファイルを作る: `mkdir -p ~/.config/paper-preview && cp -n ~/ghq/github.com/eumesy/research-env/paper-workflow/preview/PROJECTS.example.json ~/.config/paper-preview/PROJECTS.json`
+    2. `~/.config/paper-preview/PROJECTS.json` を原稿に合わせて直す. 項目の説明は `~/ghq/github.com/eumesy/research-env/paper-workflow/preview/README.md`.
+    3. `~/dotfiles/install.sh` を実行. 以降はログインすると自動で起動する.
+    4. ブラウザで `https://<この Mac の Tailscale 名>/<slug>/` を開いて確かめる（`slug` は設定ファイルで決めた名前）. 開けなければ、install.sh の `paper preview` の警告を見て直し、もう一度実行.
+    - 1 で `No such file or directory` と出たら: `git -C ~/ghq/github.com/eumesy/research-env pull --ff-only`
+
+### 手元の Mac
+
+1. **常時起動の Mac につなぐ**: 先に[手動ステップ](#manual-steps)の「Tailscale にログイン」を済ませる.
+    1. 常時起動の Mac の Orca: Settings → Remote hosts → Share this computer → Another device → Create link. リンクはパスワードと同じ扱い.
+    2. 手元の Mac の Orca: Settings → Remote hosts → Add server にリンクを貼る.
+2. **チャットのリンクを Orca の中で開く**: Settings → Browser & computer use → Link routing をオン.
+
+### iPhone・iPad
+
+1. **Tailscale につなぐ**: Tailscale のアプリを入れ、常時起動の Mac と同じアカウントでログイン.
+2. **常時起動の Mac につなぐ**
+    1. 常時起動の Mac の Orca: Settings → Mobile → Pair a phone で QR コードを出す.
+    2. iPhone・iPad の Orca（アプリを入れておく）: Pair Desktop で QR コードを読み取る.
+3. **チャットのリンクをブラウザで開く**: Settings → Browser → Open links を Phone browser にする. Orca の中では PDF が小さく、拡大できないため.

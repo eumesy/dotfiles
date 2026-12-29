@@ -288,7 +288,7 @@ mkdir -p "$HOME/Library/Application Support/iTerm2/DynamicProfiles"
 ln -sfn "$PWD/iterm2/profiles.json" "$HOME/Library/Application Support/iTerm2/DynamicProfiles/profiles.json"
 defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "dotfiles-default-profile"
 
-# ---- 15. 自動同期 LaunchAgent（1 時間ごとに dotfiles / claude repo を pull）----
+# ---- 15. 自動同期 LaunchAgent（1 時間ごとに dotfiles / claude / research-env repo を pull）----
 # 実体は scripts/dotfiles-auto-sync.sh（README「複数 Mac での運用」参照）。
 # 登録は legacy な load/unload でなく bootstrap/bootout を使う（bootout → bootstrap で冪等）。
 # GUI セッション外（ssh 等）だと bootstrap は失敗しうるので、install.sh 全体は止めず警告に留める
@@ -405,11 +405,30 @@ defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 # ---- 23. 研究環境のリポジトリ（eumesy/research-env）を clone ----
 # 汎用ツール（tools/）などの正で、Claude の skill がこの場所を参照する。
 # 手で編集する作業用の repo なので、ステップ 7 と違い -u を付けない（clone 済みなら何もしない）。
-# scripts/dotfiles-auto-sync.sh の対象にも入れていない（作業中の tree に無人の rebase / autostash を掛けないため）。
-# その代わり、他の端末で更新した tools/ は手動で pull するまで届かない。
+# scripts/dotfiles-auto-sync.sh は、作業中でないとき（未 commit の変更も未 push の commit も無いとき）だけ最新にする。
 # 他のステップは依存しないので、失敗しても止めない
 ghq get github.com/eumesy/research-env \
   || echo "==> Failed to clone eumesy/research-env. Re-run install.sh to try again"
+
+# ---- 24. 論文 PDF のプレビューサーバー（設定ファイルがある Mac だけ）----
+# 常時起動する Mac で動かすもの。どの Mac で動かすかは、原稿の一覧（端末ローカルのファイル。原稿の名前が
+# 入るので、この公開 repo には置かない）の有無で決める。手順は README「論文執筆の環境」節。
+# 動作中なら再起動する（数秒間つながらない）。bootout は非同期で、直後の bootstrap は失敗しうるので一度だけやり直す
+if [ -f "$HOME/.config/paper-preview/PROJECTS.json" ]; then
+  if "$HOME/ghq/github.com/eumesy/research-env/paper-workflow/preview/setup.sh"; then
+    place_launch_agent com.eumesy.paper-preview
+    launchctl bootout "gui/$(id -u)/com.eumesy.paper-preview" 2>/dev/null || true
+    launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.eumesy.paper-preview.plist" 2>/dev/null \
+      || { sleep 3; launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.eumesy.paper-preview.plist"; } \
+      || echo "==> Failed to start the paper preview. Log in to the desktop and re-run install.sh"
+  else
+    echo "==> Failed to set up the paper preview. Fix the problem above and re-run install.sh"
+  fi
+else
+  # 設定ファイルを消した Mac では止める。元から動かしていない Mac では何も起きない
+  launchctl bootout "gui/$(id -u)/com.eumesy.paper-preview" 2>/dev/null || true
+  rm -f "$HOME/Library/LaunchAgents/com.eumesy.paper-preview.plist"
+fi
 
 echo ""
 echo "done."
@@ -429,3 +448,7 @@ echo ""
 # 端末でそのままクリックできるよう URL を単独行に出す。#manual-steps は README の該当節に置いた ASCII アンカー
 echo "手順の一覧（README）:"
 echo "  https://github.com/eumesy/dotfiles#manual-steps"
+echo ""
+# 使う人だけが行う設定で、iPhone・iPad の分もあるので、手動ステップ（Mac ごとに完了を記録する）には入れず、場所だけを示す
+echo "論文を書く環境も整える場合（常時起動の Mac・手元の Mac・iPhone・iPad）:"
+echo "  https://github.com/eumesy/dotfiles#paper-workflow"

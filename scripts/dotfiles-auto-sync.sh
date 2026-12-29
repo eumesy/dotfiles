@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# dotfiles / eumesy-claude リポジトリの自動同期スクリプト
+# dotfiles / eumesy-claude / research-env リポジトリの自動同期スクリプト
 #
 # 背景:
 #   全端末が常時電源オンの複数 Mac 運用では「端末を使い始めるタイミング」が無いため、
@@ -21,6 +21,9 @@
 #      settings.json / skills / CLAUDE.md → 「Claude 設定の更新。内容を確認」
 #      （Claude 設定は無人反映される設計なので、事後確認の通知を必ず出す。
 #      自分専用の repo だから許容している。共同編集にするなら見直す）
+#   research-env は、手で編集する作業用の repo なので扱いを変える（FF_ONLY_REPOS）。未 commit の変更も
+#   未 push の commit も無いときだけ早送りし、それ以外はログに残して何もしない。3 と 4 は行わない。
+#   代わりに、動かしている PDF プレビューのプログラムが変わったら「install.sh を再実行」を通知する
 #
 # 使い方:
 #   scripts/dotfiles-auto-sync.sh            # CONFIG の既定リポジトリを同期
@@ -38,7 +41,13 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin"
 REPOS_DEFAULT=(
   "$HOME/ghq/github.com/eumesy/dotfiles"
   "$HOME/ghq/github.com/eumesy/claude"
+  "$HOME/ghq/github.com/eumesy/research-env"
 )
+# 作業中の tree に rebase / autostash を掛けず、早送りだけで取り込むリポジトリ
+FF_ONLY_REPOS=("$HOME/ghq/github.com/eumesy/research-env")
+# PDF プレビュー（install.sh のステップ 24）。設定ファイルがある Mac でだけ、プログラムの更新を通知する
+PREVIEW_DIR="paper-workflow/preview"
+PREVIEW_CONFIG="$HOME/.config/paper-preview/PROJECTS.json"
 # これらが更新されたら「install.sh 再実行」を通知する（repo ルートからの相対パス）
 STRUCTURAL_FILES=(install.sh Brewfile)
 # これらが更新されたら「Claude 設定の更新。内容を確認」を通知する
@@ -62,6 +71,26 @@ notify() { # $1: 通知本文
   /usr/bin/osascript -e "display notification \"$1\" with title \"dotfiles auto-sync\"" >/dev/null 2>&1 || true
 }
 
+fast_forward() { # $1: リポジトリの絶対パス（fetch 済み）
+  local repo="$1" changes before
+  # 未追跡のファイルも作業中とみなす（git の設定で隠れないよう明示する）
+  if ! changes="$(git -C "$repo" status --porcelain --untracked-files=normal 2>/dev/null)" || [ -n "$changes" ]; then
+    log "$repo: 未 commit の変更があるためスキップ"
+    return 0
+  fi
+  # fetch の間にブランチが切り替えられていたら触らない
+  [ "$(git -C "$repo" branch --show-current 2>/dev/null)" = "main" ] || return 0
+  before="$(git -C "$repo" rev-parse HEAD)"
+  # git の既定では、ignore されたファイルは黙って上書きされる
+  if ! git -C "$repo" merge --ff-only --no-overwrite-ignore --quiet '@{u}' >/dev/null 2>&1; then
+    log "$repo: 早送りできないためスキップ（未 push の commit?）"
+    return 0
+  fi
+  if [ -f "$PREVIEW_CONFIG" ] && ! git -C "$repo" diff --quiet "$before" HEAD -- "$PREVIEW_DIR" 2>/dev/null; then
+    notify "$(basename "$repo"): PDF プレビューの更新を取り込みました。install.sh を再実行してください"
+  fi
+}
+
 sync_repo() { # $1: リポジトリの絶対パス
   local repo="$1"
   [ -e "$repo/.git" ] || return 0
@@ -79,6 +108,15 @@ sync_repo() { # $1: リポジトリの絶対パス
   fi
   # 取り込むものが無ければ終了
   [ "$(git -C "$repo" rev-list --count 'HEAD..@{u}')" -gt 0 ] || return 0
+
+  # 引数の末尾の / や symlink で判定が外れて rebase に進まないよう、文字列でなく実体で比べる
+  local ff_only
+  for ff_only in "${FF_ONLY_REPOS[@]}"; do
+    if [ "$repo" -ef "$ff_only" ]; then
+      fast_forward "$repo"
+      return 0
+    fi
+  done
 
   local before stash_before stash_after
   before="$(git -C "$repo" rev-parse HEAD)"

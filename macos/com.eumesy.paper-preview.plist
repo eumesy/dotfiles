@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 論文 PDF のプレビューサーバーをログイン時に起動し、動かし続ける（ひな形。install.sh が実パスを埋めて配置する）。
+	     実体は eumesy/research-env の paper-workflow/preview/。対象の Mac は install.sh のステップ 24 が絞る -->
+	<key>Label</key>
+	<string>com.eumesy.paper-preview</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__HOME__/ghq/github.com/eumesy/research-env/paper-workflow/preview/paper-preview-server</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/Library/Logs/com.eumesy.paper-preview.log</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<!-- ログイン直後は Tailscale が未接続で起動に失敗しうるので、30 秒おきに再試行する。
+	     設定ファイルが無いときは正常終了するので、再起動しない -->
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>30</integer>
+</dict>
+</plist>
