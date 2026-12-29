@@ -73,26 +73,34 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
 3. **Codex にログイン**: ブラウザで ChatGPT のアカウント（有料プラン）で承認. 手動: `codex login`
 4. **Antigravity CLI（Gemini）にログイン**: ブラウザで Google アカウントで承認. 手動: `agy login`
 5. **VS Code で Settings Sync を有効にする**: VS Code で `Cmd+Shift+P` →「Settings Sync: Turn On」→ Sign in → GitHub アカウントでログイン. 手元とクラウドのどちらを使うか聞かれたらクラウド側（Replace Local）
-6. **Karabiner-Elements を許可する**: アプリの案内に従って許可
+6. **Chrome に AI 用のプロファイルを作る**: 普段のプロファイルと分け、Google には一切ログインしない. 完了は自動で判定されず、端末で `yes` と答えると記録される. あとで確認し直す: `rm ~/.local/state/dotfiles/setup-steps/chrome_ai_profile` → `~/dotfiles/scripts/setup-steps.sh`
+    1. Chrome を初めて開いたときは、初期設定の案内を最後まで進めて普段用のプロファイルを用意（ログインや既定ブラウザの選択は好みで）
+    2. 右上のプロファイルのアイコンをクリック（起動時にプロファイルの選択画面が出たら、その一覧を見る）. 一覧に `AI` があれば新しく作らず、それを開いて下の「`AI` のウィンドウで確認」へ
+    3. 無ければ Add Chrome Profile（「Chrome プロファイルを追加」）→ Continue without an account（「アカウントなしで続行」. 版によっては Stay signed out「ログアウト状態を保持」）
+    4. 名前を `AI` にし、普段と違う色を選ぶ → Done（「完了」）
+    5. 以後もこのプロファイルでは、Chrome へのログインと同期の勧めを断り、Gmail や YouTube など Google の Web サービスにもログインしない
+    6. `AI` のウィンドウで確認: 色が普段と違う（変更は `chrome://settings/manageProfile`）、`chrome://settings/people` が未ログインで同期もオフ、<https://www.google.com> の右上が Sign in（「ログイン」）のまま. ログイン済みなら、`chrome://settings/people` と <https://www.google.com> 右上のアイコンの両方からログアウトして、もう一度確認
+    7. すべて満たしたら、端末に戻り、`Type yes to confirm` の表示に `yes` と入力して Enter
+7. **Karabiner-Elements を許可する**: アプリの案内に従って許可
     1. System Settings でドライバ（システム機能拡張）を承認
     2. System Settings → Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Karabiner-Core-Service をオン
     3. 一覧に無ければ `+` → `Cmd+Shift+G` で `/Applications/Karabiner-Elements.app/Contents/Helpers/Karabiner-Core-Service.app` を追加
     4. キーボードの種類を聞かれたら、物理 US 配列なら ANSI
-7. **Raycast の初期設定**: 初期設定と権限の許可
+8. **Raycast の初期設定**: 初期設定と権限の許可
     1. アプリの案内を最後まで進める
     2. System Settings → Privacy & Security → System & App Protection Override（macOS 27.0〜27.2 は Device Control and Data Access、26 以前は Accessibility）で Raycast をオン（ウィンドウ配置に必要）
     3. Launch at login をオフ（自動起動は設定済み）
-8. **Tailscale にログイン**: アプリの案内に従って許可し、ログイン
+9. **Tailscale にログイン**: アプリの案内に従って許可し、ログイン
     1. System Settings → General → Login Items & Extensions → Network Extensions の ⓘ で Tailscale Network Extension をオン → Touch ID かパスワードで認証 → Done（macOS 14 以前は Privacy & Security で Allow → 認証）
     2. VPN 構成の追加を求められたら Allow
     3. メニューバーの Tailscale アイコンからログインし、ブラウザで承認（他の端末と同じアカウント）
     4. アプリの設定で Start on Login をオフ（自動起動は設定済み）
-9. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration で、画面の案内に従って追加（管理者の認証を求められたら承認）
-10. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: tailnet 全体の設定なので 1 台で済む. Tailscale に接続した状態で行う（切断中は完了と判定されない）
+10. **tailscale コマンドを端末で使えるようにする**: Tailscale アプリの Settings → CLI integration で、画面の案内に従って追加（管理者の認証を求められたら承認）
+11. **Tailscale の MagicDNS と HTTPS Certificates を有効にする**: tailnet 全体の設定なので 1 台で済む. Tailscale に接続した状態で行う（切断中は完了と判定されない）
     1. 知られたくない端末名があれば、Machines ページ（<https://console.tailscale.com/admin/machines>）の端末のメニュー → Edit machine name で改名（端末名と tailnet の DNS 名が公開台帳に載るため）
     2. DNS ページ（<https://console.tailscale.com/admin/dns>）で MagicDNS を Enable（有効ならそのまま）
     3. 同じページの HTTPS Certificates で Enable HTTPS → 公開台帳に載ることに同意
-11. **Rex に端末共通の見た目を反映する**: フォント・ダーク固定・配色を自動で設定. 手動: `~/dotfiles/scripts/rex-appearance.sh apply`
+12. **Rex に端末共通の見た目を反映する**: フォント・ダーク固定・配色を自動で設定. 手動: `~/dotfiles/scripts/rex-appearance.sh apply`
     1. Rex が開く. 初回の案内が出たら最後まで進める
     2. Rex の設定（`Cmd+,`）→ General の Remote Control をオン → 端末で Enter → `Applied font, dark mode and theme.` と出るまで待つ
     3. Remote Control をオフ（オンの間は他のプログラムからも操作できるため）
