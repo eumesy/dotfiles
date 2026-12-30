@@ -34,8 +34,9 @@ fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # ---- 2. Packages ----
-echo "==> brew bundle..."
+echo "==> brew bundle (installs and updates; \"Skipping\" means installed, nothing for brew to update)..."
 # --verbose: 付けないと、導入が終わるまで何も表示されず、止まったように見える。
+# --quiet: 導入済みのパッケージごとに「Skipping」と重ねて出る「Using」の行と、最後の完了メッセージを消す（進み具合とエラーは表示される）
 # 1 つのアプリの失敗で残りのステップまで止めない。途中で止まった場合も含め、終了時にもう一度知らせる
 brew_failed=""
 report_brew_failure() {
@@ -46,7 +47,7 @@ report_brew_failure() {
   echo "    2. After it succeeds, run:   ~/dotfiles/install.sh"
 }
 trap report_brew_failure EXIT
-brew bundle --verbose --file=Brewfile || {
+brew bundle --verbose --quiet --file=Brewfile || {
   brew_status=$?
   [ "$brew_status" -ne 130 ] || exit 130  # Ctrl-C。brew は終了コードで返すだけなので、ここで止めないと次へ進んでしまう
   brew_failed=1
