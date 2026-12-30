@@ -13,7 +13,9 @@ brew "uv"        # Python のバージョン・仮想環境・パッケージ管
 brew "git-split-diffs" # git diff/show を GitHub 風 side-by-side でハイライト表示（install.sh で core.pager に設定）
 
 # Apps
-cask "google-chrome"  # Web ブラウザ（Overleaf のコメント書き出し用拡張など）
+# Web ブラウザ（Overleaf のコメント書き出し用拡張など）。手で入れた Chrome があると brew での導入が失敗した Mac がある（原因は未特定）ので、
+# 既にあれば何もしない。更新は Chrome 自身が行うので、brew の管理下に無くてもよい
+cask "google-chrome" unless File.exist?("/Applications/Google Chrome.app")
 cask "visual-studio-code"
 cask "iterm2"
 cask "ghostty"  # ターミナル（GPU 描画・Claude Code の Shift+Enter/通知に無設定で対応）
