@@ -33,5 +33,6 @@ cask "obsidian"  # App に加え CLI（/opt/homebrew/bin/obsidian → app 内 ob
 cask "font-jetbrains-mono-nerd-font"  # Nerd Font グリフ付き JetBrains Mono（VS Code ターミナルの予備フォント）
 cask "font-plemol-jp-nf"  # PlemolJP NF（IBM Plex Mono + IBM Plex Sans JP 合成、半角:全角=1:2、Nerd Font グリフ付き）。ターミナルの日本語表示用（端末共通の preset と VS Code ターミナルで PlemolJP Console NF を使用）
 
-# TeX (MacTeX / TeX Live, GUI アプリなし)
-cask "mactex-no-gui"
+# TeX（TeX Live 本体は scripts/install-texlive.sh が公式の install-tl で導入する。MacTeX の cask は 6.9GB あり遅いので使わない）
+brew "ghostscript"  # EPS / PS の変換（TeX Live は macOS 用の gs を含まない）
+brew "gnupg"        # TeX Live の署名の検証（install-texlive.sh と tlmgr が使う）

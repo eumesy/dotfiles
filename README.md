@@ -44,7 +44,7 @@ install.sh が導入するもの（何度でも再実行可）:
 
 初回の注意:
 
-- **MacTeX**: 導入に時間がかかる.
+- **TeX Live**: 導入に数分かかる（約 2GB）. 途中で Mac のパスワードを聞かれる.
 - **GitHub へのログイン**: 途中で一度止まる. 端末でのパスワード入力は不要.
   1. 端末で Enter → ブラウザが開く.
   2. GitHub に未ログインならログイン.
@@ -379,6 +379,12 @@ VS Code と LaTeX Workshop で、Overleaf に近い操作感.
 
 - **更新**: install.sh が行う.
 - **手で追加**: `tlmgr install <パッケージ名>`
+- **年次版の入れ替え**（毎年春ごろ. install.sh の TeX の更新が `is older than remote repository` で失敗したら）:
+  1. MacTeX を Homebrew で入れた Mac だけ、最初の 1 回: `brew uninstall --cask mactex-no-gui`（今の TeX は消える）
+  2. `~/dotfiles/scripts/install-texlive.sh`
+  3. 新しい端末を開く. 古い版は `/usr/local/texlive/<年>` に残るので、不要なら削除.
+- **MacTeX を Homebrew で入れた Mac**: 春の `brew upgrade` は約 7GB の MacTeX を取得する. 避けるには、その前に上の 1 と 2 を行う.
+- **説明書**: 手元には入らない. [texdoc.org](https://texdoc.org) で読む.
 - **TeX のコマンドに sudo を付けない**: 次の install.sh でまたパスワードを聞かれる. 自分の権限で書き換えられるファイルを root で実行することになり、危険.
 
 ### Overleaf との同期

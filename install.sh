@@ -37,7 +37,12 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 echo "==> brew bundle..."
 brew bundle --file=Brewfile
 
-# ---- 3. TeX の設定と更新（mactex-no-gui は Brewfile 経由でインストール済み）----
+# ---- 3. TeX の導入・設定・更新 ----
+# 導入は TeX が無いときだけ。MacTeX を導入済みの Mac はそのまま使う。年次版の入れ替えは手で行う（README「TeX パッケージの追加と更新」）
+if [ ! -x /Library/TeX/texbin/tlmgr ]; then
+  scripts/install-texlive.sh || echo "==> TeX Live installation failed. Re-run install.sh to try again"
+fi
+
 # TeX Live のツリーを自分の所有にし、tlmgr を sudo なしで使う（/opt/homebrew と同じ形）。パスワードが要るのは
 # 自分の所有でないファイルがあるときだけ（初回、年次版の入れ替え後、sudo で tlmgr を使った後）。
 # 1 人で使う Mac が前提。自分の権限で書き換えられるので、TeX のコマンドを sudo で実行しないこと。
