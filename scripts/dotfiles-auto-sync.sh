@@ -17,7 +17,7 @@
 #      autostash の復元だけがコンフリクトした場合（マーカーが tree に残り、
 #      同じ差分が stash にも保持される）も通知する
 #   4. 人の確認が要るファイルが更新されていたら macOS 通知を出す:
-#      install.sh / Brewfile → 「install.sh を再実行」、
+#      install.sh / Brewfile / REPO_RENAMES.tsv →「install.sh を再実行」、
 #      settings.json / skills / CLAUDE.md → 「Claude 設定の更新。内容を確認」
 #      （Claude 設定は無人反映される設計なので、事後確認の通知を必ず出す。
 #      自分専用の repo だから許容している。共同編集にするなら見直す）
@@ -49,7 +49,7 @@ FF_ONLY_REPOS=("$HOME/ghq/github.com/eumesy/research-env")
 PREVIEW_DIR="paper-workflow/preview"
 PREVIEW_CONFIG="$HOME/.config/paper-preview/PROJECTS.json"
 # これらが更新されたら「install.sh 再実行」を通知する（repo ルートからの相対パス）
-STRUCTURAL_FILES=(install.sh Brewfile)
+STRUCTURAL_FILES=(install.sh Brewfile REPO_RENAMES.tsv)
 # これらが更新されたら「Claude 設定の更新。内容を確認」を通知する
 CLAUDE_CONFIG_FILES=(settings.json skills CLAUDE.md)
 # 多重起動防止ロック（launchd 定期実行と手動実行の競合を防ぐ。テスト用に env で上書き可）

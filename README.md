@@ -125,7 +125,7 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
 同期の経路は 4 つ:
 
 - この repo
-- [eumesy/claude](https://github.com/eumesy/claude)（Claude Code の設定）
+- [eumesy/ai](https://github.com/eumesy/ai)（AI 共通の設定と道具）
 - eumesy/research-env（作業中の変更か未 push の commit がある端末では更新されない）
 - VS Code の Settings Sync
 
@@ -153,7 +153,7 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
 3. `git add <ファイル>` → `git rebase --continue`（中止は `git rebase --abort`）
 4. `git push`
 
-今すぐ取り込む（eumesy/claude も更新）:
+今すぐ取り込む（eumesy/ai も更新）:
 
 ```sh
 git -C ~/dotfiles pull --rebase --autostash && ~/dotfiles/install.sh
@@ -163,6 +163,14 @@ git -C ~/dotfiles pull --rebase --autostash && ~/dotfiles/install.sh
 
 - repo が main ブランチにあるか確認. 作業ブランチにいる間は取り込まない.
 - ログ: `~/Library/Logs/com.eumesy.dotfiles-auto-sync.log`
+
+### repo を改名するとき
+
+1. GitHub で改名し、[`REPO_RENAMES.tsv`](REPO_RENAMES.tsv) に旧名と新名の行（タブ区切り）を足す. この repo 自体の改名は対象外.
+2. 旧名の参照を直して commit & push. 探し方: この repo と改名した repo で `git grep <旧名>`.
+3. 各 Mac で Claude をすべて終了し、`~/dotfiles/install.sh` を実行. フォルダの改名、リンクの張り直し、旧名の削除まで行う. 未 push の変更は残る.
+   - 旧名と新名のフォルダが両方ある Mac では何もせず、確認するコマンドを表示する. 旧フォルダに必要な変更が無いか確かめて、手で消す.
+4. 全 Mac で済んだら、`REPO_RENAMES.tsv` の行は消してよい. 旧名で新しい repo を作るなら、その前に必ず消す.
 
 ## アプリごとの設定（APPS.tsv）
 
@@ -214,17 +222,17 @@ git -C ~/dotfiles pull --rebase --autostash && ~/dotfiles/install.sh
 ## Claude Code グローバル設定
 
 - **導入**: CLI も設定も install.sh.
-- **設定の実体**: [eumesy/claude](https://github.com/eumesy/claude). `~/.claude/` から symlink で参照.
+- **設定の実体**: [eumesy/ai](https://github.com/eumesy/ai). `~/.claude/` から symlink で参照.
 - **ログイン**: 端末ごとに必要. 「[install.sh 完了後の手動ステップ](#manual-steps)」で行う. 資格情報は同期されず、repo にも入れない.
 - **Claude.app のダークモード**: install.sh が設定. ならなければ、アプリを終了して install.sh を再実行するか、アプリの Settings → Appearance → Dark.
 
 ### 設定を変えたいとき
 
-- **設定・スキル全般**: `~/ghq/github.com/eumesy/claude` を編集して commit & push. 他の端末には自動で届く.
-- **自分の発言の背景色**: eumesy/claude の `themes/highlight-you.json` の `overrides.userMessageBackground` を、文字が読める濃い色（例: `#33260f`）に変更.
+- **設定・スキル全般**: `~/ghq/github.com/eumesy/ai` を編集して commit & push. 他の端末には自動で届く.
+- **自分の発言の背景色**: eumesy/ai の `themes/highlight-you.json` の `overrides.userMessageBackground` を、文字が読める濃い色（例: `#33260f`）に変更.
   - 反映されないとき: `/theme` で「Highlight your messages (amber)」を選び直すか、Claude Code を再起動.
   - 表示の条件: `settings.json` の `tui` が `fullscreen`.
-- **Claude に読ませないファイル・接続させないドメイン**: 編集は eumesy/claude で. 仕組みと方針は [`shared/SAFETY.md`](https://github.com/eumesy/claude/blob/main/shared/SAFETY.md).
+- **Claude に読ませないファイル・接続させないドメイン**: 編集は eumesy/ai で. 仕組みと方針は [`shared/SAFETY.md`](https://github.com/eumesy/ai/blob/main/shared/SAFETY.md).
   1. `shared/SECRET_PATHS.txt` / `shared/EXFIL_DOMAINS.txt` を編集. `settings.json` に直接足したルールは再生成で消える.
   2. `python3 scripts/generate_safety.py`
   3. `git diff` で確認して commit & push.

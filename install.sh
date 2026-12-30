@@ -26,6 +26,11 @@ place_launch_agent() { # $1: label
   printf '%s\n' "$plist" > "$HOME/Library/LaunchAgents/$1.plist"
 }
 
+# ---- 0. GitHub で改名した repo に、この Mac の clone を追従させる（対象は REPO_RENAMES.tsv）----
+# 改名が要るのに Claude が起動中なら、案内を出してここで止まる。後のステップ（ghq get・リンクの作成）が
+# 新しい名前を使うので、最初に行う。旧名の symlink は最後のステップで消す
+scripts/repo-renames.sh move
+
 # ---- 1. Homebrew ----
 if ! command -v brew >/dev/null 2>&1; then
   echo "==> Installing Homebrew..."
@@ -39,14 +44,26 @@ echo "==> brew bundle (installs and updates; \"Skipping\" means installed, nothi
 # --quiet: 導入済みのパッケージごとに「Skipping」と重ねて出る「Using」の行と、最後の完了メッセージを消す（進み具合とエラーは表示される）
 # 1 つのアプリの失敗で残りのステップまで止めない。途中で止まった場合も含め、終了時にもう一度知らせる
 brew_failed=""
+orca_note=""
 report_brew_failure() {
   [ -n "$brew_failed" ] || return 0
   echo ""
   echo "==> brew bundle failed, so some apps are missing and the steps that need them were skipped."
+  [ -z "$orca_note" ] || echo "    0. Quit Orca (Cmd+Q) first. The command below would try to update it"
   echo "    1. Retry and see the error:  brew bundle --verbose --file=\"$HOME/dotfiles/Brewfile\""
   echo "    2. After it succeeds, run:   ~/dotfiles/install.sh"
 }
 trap report_brew_failure EXIT
+# Orca の起動中に brew が Orca を更新すると、ダウンロード後の「Extracting」のまま進まなくなることがある
+# （2026-12-31 に MBA で発生。Orca を終了したら進んだ）。Orca は自分で更新する（cask の auto_updates）ので、
+# 起動中は brew の対象から外す。動かしている agent を止めずに済む
+ORCA_CASK="stablyai/orca/orca"  # Brewfile での名前
+if pgrep -aqx Orca; then
+  export HOMEBREW_BUNDLE_CASK_SKIP="${HOMEBREW_BUNDLE_CASK_SKIP:-} $ORCA_CASK"
+  orca_note="==> Orca is running, so brew skips it: updating Orca while it runs can hang at \"Extracting\".
+    Orca updates itself. To let brew update it, quit Orca (Cmd+Q) and re-run ~/dotfiles/install.sh"
+  echo "$orca_note"
+fi
 brew bundle --verbose --quiet --file=Brewfile || {
   brew_status=$?
   [ "$brew_status" -ne 130 ] || exit 130  # Ctrl-C。brew は終了コードで返すだけなので、ここで止めないと次へ進んでしまう
@@ -208,18 +225,19 @@ if [ ! -x "$HOME/.local/bin/claude" ] && ! command -v claude >/dev/null 2>&1; th
   echo "==> Installing Claude Code CLI..."
   curl -fsSL https://claude.ai/install.sh | bash
 fi
-# AI 環境のリポジトリ (eumesy/ai、旧 eumesy/claude) を clone して、Claude Code の設定を symlink。
+# AI 環境のリポジトリ (eumesy/ai) を clone して、Claude Code の設定を symlink。
 # 実体は https://github.com/eumesy/ai（CLAUDE.md / settings.json / skills / themes）。
 # ghq get -u は未 clone なら clone、clone 済みなら pull（冪等）。
 ghq get -u github.com/eumesy/ai
 CLAUDE_REPO="$(ghq root)/github.com/eumesy/ai"
 mkdir -p "$HOME/.claude"
+# 正しいリンクは張り直さない。Claude の起動中に張り替えると、sandbox がリンクを隔離し、設定が外れることがある
 for f in CLAUDE.md settings.json; do
   if [ -f "$HOME/.claude/$f" ] && [ ! -L "$HOME/.claude/$f" ]; then
     echo "==> Backing up existing ~/.claude/$f -> $f.bak"
     mv "$HOME/.claude/$f" "$HOME/.claude/$f.bak"
   fi
-  ln -sfn "$CLAUDE_REPO/$f" "$HOME/.claude/$f"
+  [ "$(readlink "$HOME/.claude/$f")" = "$CLAUDE_REPO/$f" ] || ln -sfn "$CLAUDE_REPO/$f" "$HOME/.claude/$f"
 done
 for d in skills themes; do
   # repo 側に実体が無ければ symlink を張らない（themes/ 未 push の端末で壊れた symlink を作らない）
@@ -228,7 +246,7 @@ for d in skills themes; do
     echo "==> Backing up existing ~/.claude/$d -> $d.bak"
     mv "$HOME/.claude/$d" "$HOME/.claude/$d.bak"
   fi
-  ln -sfn "$CLAUDE_REPO/$d" "$HOME/.claude/$d"
+  [ "$(readlink "$HOME/.claude/$d")" = "$CLAUDE_REPO/$d" ] || ln -sfn "$CLAUDE_REPO/$d" "$HOME/.claude/$d"
 done
 # 安全の床の SSOT 検証: settings.json の生成対象（sandbox denyRead/deniedDomains・
 # permissions.deny の Read/WebFetch）が shared/SECRET_PATHS.txt・shared/EXFIL_DOMAINS.txt から
@@ -315,7 +333,7 @@ mkdir -p "$HOME/Library/Application Support/iTerm2/DynamicProfiles"
 ln -sfn "$PWD/iterm2/profiles.json" "$HOME/Library/Application Support/iTerm2/DynamicProfiles/profiles.json"
 defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "dotfiles-default-profile"
 
-# ---- 15. 自動同期 LaunchAgent（1 時間ごとに dotfiles / claude / research-env repo を pull）----
+# ---- 15. 自動同期 LaunchAgent（1 時間ごとに dotfiles / ai / research-env repo を pull）----
 # 実体は scripts/dotfiles-auto-sync.sh（README「複数 Mac での運用」参照）。
 # 登録は legacy な load/unload でなく bootstrap/bootout を使う（bootout → bootstrap で冪等）。
 # GUI セッション外（ssh 等）だと bootstrap は失敗しうるので、install.sh 全体は止めず警告に留める
@@ -458,9 +476,14 @@ else
   rm -f "$HOME/Library/LaunchAgents/com.eumesy.paper-preview.plist"
 fi
 
+# ---- 25. 改名した repo の旧名の symlink を消す ----
+# ここまでのステップでリンクがすべて新しい名前になってから行う。残っても害はないので、失敗しても止めない
+scripts/repo-renames.sh cleanup || echo "==> Failed to remove the old repo names. Run: ~/dotfiles/scripts/repo-renames.sh cleanup"
+
 echo ""
 echo "done."
 echo ""
+[ -z "$orca_note" ] || printf '%s\n\n' "$orca_note"
 # 子プロセスの install.sh からは、呼び出し元やほかのタブのシェルを読み直させられないので、案内だけを出す。
 # 自動リロードは、この repo の zshrc を一度読んだシェルでしか働かない。Rex のセッションは、ウィンドウを閉じても
 # 古いシェルのまま残る。手動ステップの途中でやめても目に入るよう、その前に出す

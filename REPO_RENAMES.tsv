@@ -1,0 +1,3 @@
+# GitHub で改名した repo（旧名<TAB>新名）。install.sh が各 Mac の clone を追従させる（scripts/repo-renames.sh）
+# 全 Mac で済んだ行は消してよい。旧名で新しい repo を作るなら、その前に必ず消す
+eumesy/claude	eumesy/ai
