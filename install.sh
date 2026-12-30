@@ -35,7 +35,26 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # ---- 2. Packages ----
 echo "==> brew bundle..."
-brew bundle --file=Brewfile
+# --verbose: 付けないと、導入が終わるまで何も表示されず、止まったように見える。
+# 1 つのアプリの失敗で残りのステップまで止めない。途中で止まった場合も含め、終了時にもう一度知らせる
+brew_failed=""
+report_brew_failure() {
+  [ -n "$brew_failed" ] || return 0
+  echo ""
+  echo "==> brew bundle failed, so some apps are missing and the steps that need them were skipped."
+  echo "    1. Retry and see the error:  brew bundle --verbose --file=\"$HOME/dotfiles/Brewfile\""
+  echo "    2. After it succeeds, run:   ~/dotfiles/install.sh"
+}
+trap report_brew_failure EXIT
+brew bundle --verbose --file=Brewfile || {
+  brew_status=$?
+  [ "$brew_status" -ne 130 ] || exit 130  # Ctrl-C。brew は終了コードで返すだけなので、ここで止めないと次へ進んでしまう
+  brew_failed=1
+}
+# 後のステップに欠かせないものが無ければ、ここで止める
+for cmd in gh ghq; do
+  command -v "$cmd" >/dev/null 2>&1 || { echo "==> $cmd is missing. Cannot continue" >&2; exit 1; }
+done
 
 # ---- 3. TeX の導入・設定・更新 ----
 # 導入は TeX が無いときだけ。MacTeX を導入済みの Mac はそのまま使う。年次版の入れ替えは手で行う（README「TeX パッケージの追加と更新」）
@@ -71,7 +90,7 @@ setup_tex() {
 
   if ! paper="$(tlmgr paper)"; then
     echo "==> Could not check the TeX paper size"
-  elif grep -qv ': a4$' <<<"$paper"; then
+  elif grep -qiv ': a4$' <<<"$paper"; then  # -i: ConTeXt だけ「A4」と大文字で返す。設定し直すと全フォーマットの再生成が走り遅い
     tlmgr paper a4 || echo "==> Failed to set the TeX paper size to a4"
   fi
 
@@ -167,7 +186,9 @@ fi
 # set -e を殺すので || true でガード。未設定の新規マシンでは no-op）
 git config --global --unset-all interactive.diffFilter 2>/dev/null || true
 git config --global --remove-section delta 2>/dev/null || true
-git config --global core.pager 'git-split-diffs --color | less -RFX'
+if command -v git-split-diffs >/dev/null 2>&1; then  # 導入に失敗していると、git diff や git log が表示できなくなる
+  git config --global core.pager 'git-split-diffs --color | less -RFX'
+fi
 # グローバル gitignore（.DS_Store 等）。core.excludesFile 未設定時に git が
 # 標準で読む ~/.config/git/ignore へ symlink する
 mkdir -p "$HOME/.config/git"
@@ -457,3 +478,4 @@ echo ""
 # 使う人だけが行う設定で、iPhone・iPad の分もあるので、手動ステップ（Mac ごとに完了を記録する）には入れず、場所だけを示す
 echo "論文を書く環境も整える場合（常時起動の Mac・手元の Mac・iPhone・iPad）:"
 echo "  https://github.com/eumesy/dotfiles#paper-workflow"
+[ -z "$brew_failed" ] || exit 1  # 案内は EXIT の trap が出す
