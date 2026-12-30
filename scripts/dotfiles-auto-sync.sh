@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# dotfiles / eumesy-claude / research-env リポジトリの自動同期スクリプト
+# dotfiles / eumesy-ai / research-env リポジトリの自動同期スクリプト
 #
 # 背景:
 #   全端末が常時電源オンの複数 Mac 運用では「端末を使い始めるタイミング」が無いため、
@@ -11,7 +11,7 @@
 #   1. main 以外のブランチにいる（作業中）・detached HEAD の場合は何もしない
 #   2. fetch する。失敗（オフライン等）はログに残して静かに終了。
 #      fetch はこの実行に限り ssh remote を https に読み替える（launchd 環境には
-#      SSH_AUTH_SOCK が無く ssh が使えないため。private の eumesy/claude は gh の credential helper で認証する）
+#      SSH_AUTH_SOCK が無く ssh が使えないため。private の eumesy/ai は gh の credential helper で認証する）
 #   3. rebase --autostash で upstream に追いつく（未 commit 差分は autostash が退避・復元）。
 #      コンフリクトで失敗したら rebase を中止して macOS 通知を出す。
 #      autostash の復元だけがコンフリクトした場合（マーカーが tree に残り、
@@ -40,7 +40,7 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin"
 # 同期対象リポジトリ（コマンドライン引数で上書き可）
 REPOS_DEFAULT=(
   "$HOME/ghq/github.com/eumesy/dotfiles"
-  "$HOME/ghq/github.com/eumesy/claude"
+  "$HOME/ghq/github.com/eumesy/ai"
   "$HOME/ghq/github.com/eumesy/research-env"
 )
 # 作業中の tree に rebase / autostash を掛けず、早送りだけで取り込むリポジトリ

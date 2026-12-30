@@ -166,7 +166,7 @@ if ! gh_status="$(gh auth status --active --hostname github.com 2>&1)"; then
   cat <<'MSG'
 
 ==> GitHub login required (once per Mac)
-    Why:  later steps clone private repos (eumesy/claude, eumesy/research-env).
+    Why:  later steps clone private repos (eumesy/ai, eumesy/research-env).
           No GitHub password is needed in this terminal.
     How:  1. A one-time code (XXXX-XXXX) appears below. It is also copied to the clipboard.
           2. Press Enter here. The browser opens "Authorize your device".
@@ -208,11 +208,11 @@ if [ ! -x "$HOME/.local/bin/claude" ] && ! command -v claude >/dev/null 2>&1; th
   echo "==> Installing Claude Code CLI..."
   curl -fsSL https://claude.ai/install.sh | bash
 fi
-# 設定リポジトリ (eumesy/claude) を clone して symlink。
-# 実体は https://github.com/eumesy/claude（CLAUDE.md / settings.json / skills / themes）。
+# AI 環境のリポジトリ (eumesy/ai、旧 eumesy/claude) を clone して、Claude Code の設定を symlink。
+# 実体は https://github.com/eumesy/ai（CLAUDE.md / settings.json / skills / themes）。
 # ghq get -u は未 clone なら clone、clone 済みなら pull（冪等）。
-ghq get -u github.com/eumesy/claude
-CLAUDE_REPO="$(ghq root)/github.com/eumesy/claude"
+ghq get -u github.com/eumesy/ai
+CLAUDE_REPO="$(ghq root)/github.com/eumesy/ai"
 mkdir -p "$HOME/.claude"
 for f in CLAUDE.md settings.json; do
   if [ -f "$HOME/.claude/$f" ] && [ ! -L "$HOME/.claude/$f" ]; then
@@ -247,7 +247,7 @@ if [ -f "$CLAUDE_REPO/scripts/generate_safety.py" ]; then
     echo "    'python3 $CLAUDE_REPO/scripts/generate_safety.py --home \"\$HOME\"' で再生成が必要です。"
   fi
   if ! python3 "$CLAUDE_REPO/scripts/generate_safety.py" --check; then
-    echo "==> 警告: eumesy/claude の安全の床 SSOT と settings.json が乖離しています。"
+    echo "==> 警告: eumesy/ai の安全の床 SSOT と settings.json が乖離しています。"
     echo "    'python3 $CLAUDE_REPO/scripts/generate_safety.py' で再生成し、内容を確認して commit してください。"
   fi
 fi
@@ -358,16 +358,17 @@ fi
 
 # ---- 18. 自作 CLI（bin/）を ~/.local/bin へ symlink ----
 # bin/ 配下は PATH から呼ぶ自作コマンド（例: show-diff = ターミナルに横二列 diff を表示）。
+# eumesy/ai の bin/（AI 共通の道具。例: browser-preview）も同じ場所に置く。
 # ~/.local/bin は zsh/zshrc の先頭で PATH に通している（ステップ 7 の Claude CLI と同じ場所）
 mkdir -p "$HOME/.local/bin"
-for f in bin/*; do
+for f in "$PWD"/bin/* "$CLAUDE_REPO"/bin/*; do
   [ -e "$f" ] || continue  # bin/ が空のとき glob がリテラル bin/* のまま回るのを防ぐ
   name="$(basename "$f")"
   if [ -f "$HOME/.local/bin/$name" ] && [ ! -L "$HOME/.local/bin/$name" ]; then
     echo "==> Backing up existing ~/.local/bin/$name -> $name.bak"
     mv "$HOME/.local/bin/$name" "$HOME/.local/bin/$name.bak"
   fi
-  ln -sfn "$PWD/$f" "$HOME/.local/bin/$name"
+  ln -sfn "$f" "$HOME/.local/bin/$name"
 done
 
 # ---- 19. ログイン時にアプリを起動する LaunchAgent（対象は APPS.tsv の login 列）----
@@ -409,7 +410,7 @@ fi
 # Rex の中で起動した Codex に、自分のペインと rex の使い方を伝え、セッション名を付けさせる。
 # 置き場所（~/.agents/skills/rex・~/.codex/hooks.json）は repo で管理していないので、端末ごとに生成する。
 # setup は再実行しても同じ結果になり、Rex の更新で中身が変わっていれば更新する。
-# Claude Code 側は eumesy/claude に commit 済みで、ステップ 7 の symlink で届く（--agent claude を足すと
+# Claude Code 側は eumesy/ai に commit 済みで、ステップ 7 の symlink で届く（--agent claude を足すと
 # symlink 越しに repo を書き換えるので足さない）。承認の仕組みと対象の限定はスクリプトのコメント参照
 if command -v rex >/dev/null 2>&1 && command -v codex >/dev/null 2>&1; then
   # 失敗の理由（同名の skill との競合など）は標準出力にも出るので、失敗したときだけ表示する

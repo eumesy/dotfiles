@@ -28,7 +28,7 @@
   gemini-ask -C ~/path/to/repo "README の要点は？"
   gemini-ask < prompt.md
 
-依存: agy（Brewfile の antigravity-cli。`agy login` 済みであること）、eumesy/claude の clone
+依存: agy（Brewfile の antigravity-cli。`agy login` 済みであること）、eumesy/ai の clone
 """
 import argparse
 import json
@@ -40,7 +40,7 @@ import tempfile
 from pathlib import Path
 
 # ---- CONFIG ----
-SECRET_PATHS_FILE = Path.home() / "ghq/github.com/eumesy/claude/shared/SECRET_PATHS.txt"
+SECRET_PATHS_FILE = Path.home() / "ghq/github.com/eumesy/ai/shared/SECRET_PATHS.txt"
 DENIED_ACTIONS = ["write_file(*)", "command(*)", "read_url(*)", "execute_url(*)", "mcp(*)"]
 # -C のフォルダの外を読ませないための固定値（利用者の agy の設定が緩くても、こちらを優先させる）
 FIXED_SETTINGS = {"agentMode": "", "toolPermission": "request-review", "allowNonWorkspaceAccess": False}
