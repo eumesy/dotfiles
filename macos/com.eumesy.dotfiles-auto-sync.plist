@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- dotfiles / eumesy-claude / research-env リポジトリを 1 時間ごとに pull する
+	<!-- dotfiles などのリポジトリ（対象はスクリプトの CONFIG）を 1 時間ごとに pull する
 	     （実体は scripts/dotfiles-auto-sync.sh。install.sh がこの plist を配置・登録する） -->
 	<key>Label</key>
 	<string>com.eumesy.dotfiles-auto-sync</string>

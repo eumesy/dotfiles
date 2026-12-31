@@ -2,6 +2,7 @@
 # pre-commit hook（install.sh が git config core.hooksPath scripts/githooks で有効化する）:
 #   - install.sh / APPS.tsv / MANUAL_STEPS.tsv / setup-steps.sh がステージされていたら lint を実行
 #   - REPO_RENAMES.tsv・repo-renames.sh がステージされていたら、改名の追従のテストを実行
+#   - dotfiles-auto-sync.sh がステージされていたら、自動同期のテストを実行
 #   - 端末の見た目の preset・生成物がステージされていたら、両者の同期を検査
 #   - README の生成元・生成物がステージされていたら README と TSV の同期を検査
 set -euo pipefail
@@ -14,6 +15,9 @@ if grep -qxE 'install\.sh|APPS\.tsv|MANUAL_STEPS\.tsv|scripts/setup-steps\.sh' <
 fi
 if grep -qxE 'REPO_RENAMES\.tsv|scripts/(test-)?repo-renames\.sh' <<< "$staged"; then
   scripts/test-repo-renames.sh
+fi
+if grep -qxE 'scripts/(dotfiles|test)-auto-sync\.sh' <<< "$staged"; then
+  scripts/test-auto-sync.sh
 fi
 
 tmpdir="$(mktemp -d)"

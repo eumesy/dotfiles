@@ -183,7 +183,7 @@ if ! gh_status="$(gh auth status --active --hostname github.com 2>&1)"; then
   cat <<'MSG'
 
 ==> GitHub login required (once per Mac)
-    Why:  later steps clone private repos (eumesy/ai, eumesy/research-env).
+    Why:  later steps clone private repos (eumesy/ai, eumesy/research-env, etc.).
           No GitHub password is needed in this terminal.
     How:  1. A one-time code (XXXX-XXXX) appears below. It is also copied to the clipboard.
           2. Press Enter here. The browser opens "Authorize your device".
@@ -333,7 +333,7 @@ mkdir -p "$HOME/Library/Application Support/iTerm2/DynamicProfiles"
 ln -sfn "$PWD/iterm2/profiles.json" "$HOME/Library/Application Support/iTerm2/DynamicProfiles/profiles.json"
 defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "dotfiles-default-profile"
 
-# ---- 15. 自動同期 LaunchAgent（1 時間ごとに dotfiles / ai / research-env repo を pull）----
+# ---- 15. 自動同期 LaunchAgent（1 時間ごとに各 repo を pull。対象はスクリプトの CONFIG）----
 # 実体は scripts/dotfiles-auto-sync.sh（README「複数 Mac での運用」参照）。
 # 登録は legacy な load/unload でなく bootstrap/bootout を使う（bootout → bootstrap で冪等）。
 # GUI セッション外（ssh 等）だと bootstrap は失敗しうるので、install.sh 全体は止めず警告に留める
@@ -448,13 +448,16 @@ fi
 # system.defaults.NSGlobalDomain.AppleKeyboardUIMode の説明による）
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 
-# ---- 23. 研究環境のリポジトリ（eumesy/research-env）を clone ----
-# 汎用ツール（tools/）などの正で、Claude の skill がこの場所を参照する。
+# ---- 23. 作業用のリポジトリを clone ----
+# research-env: 汎用ツール（tools/）などの正で、Claude の skill がこの場所を参照する。
+# publications・public_html: 業績管理・Web 更新用。publications の bin/pubs は public_html をこの場所（ghq root 配下）で探す。
 # 手で編集する作業用の repo なので、ステップ 7 と違い -u を付けない（clone 済みなら何もしない）。
 # scripts/dotfiles-auto-sync.sh は、作業中でないとき（未 commit の変更も未 push の commit も無いとき）だけ最新にする。
 # 他のステップは依存しないので、失敗しても止めない
-ghq get github.com/eumesy/research-env \
-  || echo "==> Failed to clone eumesy/research-env. Re-run install.sh to try again"
+for repo in research-env publications public_html; do
+  ghq get "github.com/eumesy/$repo" \
+    || echo "==> Failed to clone eumesy/$repo. Re-run install.sh to try again"
+done
 
 # ---- 24. 論文 PDF のプレビューサーバー（設定ファイルがある Mac だけ）----
 # 常時起動する Mac で動かすもの。どの Mac で動かすかは、原稿の一覧（端末ローカルのファイル。原稿の名前が

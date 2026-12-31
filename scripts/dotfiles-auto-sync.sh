@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# dotfiles / eumesy-ai / research-env リポジトリの自動同期スクリプト
+# dotfiles などのリポジトリ（CONFIG の REPOS_DEFAULT）の自動同期スクリプト
 #
 # 背景:
 #   全端末が常時電源オンの複数 Mac 運用では「端末を使い始めるタイミング」が無いため、
@@ -8,7 +8,7 @@
 #   定期実行して、他端末が push した変更を自動で取り込む。
 #
 # 処理の流れ（リポジトリごと）:
-#   1. main 以外のブランチにいる（作業中）・detached HEAD の場合は何もしない
+#   1. 同期するブランチ（main。public_html は master）以外にいる（作業中）・detached HEAD の場合は何もしない
 #   2. fetch する。失敗（オフライン等）はログに残して静かに終了。
 #      fetch はこの実行に限り ssh remote を https に読み替える（launchd 環境には
 #      SSH_AUTH_SOCK が無く ssh が使えないため。private の eumesy/ai は gh の credential helper で認証する）
@@ -21,7 +21,7 @@
 #      settings.json / skills / CLAUDE.md → 「Claude 設定の更新。内容を確認」
 #      （Claude 設定は無人反映される設計なので、事後確認の通知を必ず出す。
 #      自分専用の repo だから許容している。共同編集にするなら見直す）
-#   research-env は、手で編集する作業用の repo なので扱いを変える（FF_ONLY_REPOS）。未 commit の変更も
+#   research-env・publications・public_html は、手で編集する作業用の repo なので扱いを変える（FF_ONLY_REPOS）。未 commit の変更も
 #   未 push の commit も無いときだけ早送りし、それ以外はログに残して何もしない。3 と 4 は行わない。
 #   代わりに、動かしている PDF プレビューのプログラムが変わったら「install.sh を再実行」を通知する
 #
@@ -42,9 +42,22 @@ REPOS_DEFAULT=(
   "$HOME/ghq/github.com/eumesy/dotfiles"
   "$HOME/ghq/github.com/eumesy/ai"
   "$HOME/ghq/github.com/eumesy/research-env"
+  "$HOME/ghq/github.com/eumesy/publications"
+  "$HOME/ghq/github.com/eumesy/public_html"
 )
 # 作業中の tree に rebase / autostash を掛けず、早送りだけで取り込むリポジトリ
-FF_ONLY_REPOS=("$HOME/ghq/github.com/eumesy/research-env")
+FF_ONLY_REPOS=(
+  "$HOME/ghq/github.com/eumesy/research-env"
+  "$HOME/ghq/github.com/eumesy/publications"
+  "$HOME/ghq/github.com/eumesy/public_html"
+)
+# 同期するブランチ。clone に記録された origin/HEAD は、既定ブランチが変わっても更新されないので使わない
+sync_branch() { # $1: リポジトリのパス
+  case "$(basename "$1")" in
+    public_html) echo master ;;
+    *) echo main ;;
+  esac
+}
 # PDF プレビュー（install.sh のステップ 24）。設定ファイルがある Mac でだけ、プログラムの更新を通知する
 PREVIEW_DIR="paper-workflow/preview"
 PREVIEW_CONFIG="$HOME/.config/paper-preview/PROJECTS.json"
@@ -71,6 +84,10 @@ notify() { # $1: 通知本文
   /usr/bin/osascript -e "display notification \"$1\" with title \"dotfiles auto-sync\"" >/dev/null 2>&1 || true
 }
 
+on_sync_branch() { # $1: リポジトリの絶対パス
+  [ "$(git -C "$1" branch --show-current 2>/dev/null)" = "$(sync_branch "$1")" ]
+}
+
 fast_forward() { # $1: リポジトリの絶対パス（fetch 済み）
   local repo="$1" changes before
   # 未追跡のファイルも作業中とみなす（git の設定で隠れないよう明示する）
@@ -79,7 +96,7 @@ fast_forward() { # $1: リポジトリの絶対パス（fetch 済み）
     return 0
   fi
   # fetch の間にブランチが切り替えられていたら触らない
-  [ "$(git -C "$repo" branch --show-current 2>/dev/null)" = "main" ] || return 0
+  on_sync_branch "$repo" || return 0
   before="$(git -C "$repo" rev-parse HEAD)"
   # git の既定では、ignore されたファイルは黙って上書きされる
   if ! git -C "$repo" merge --ff-only --no-overwrite-ignore --quiet '@{u}' >/dev/null 2>&1; then
@@ -95,7 +112,7 @@ sync_repo() { # $1: リポジトリの絶対パス
   local repo="$1"
   [ -e "$repo/.git" ] || return 0
   # 作業ブランチ中・detached HEAD の作業ツリーには触らない
-  [ "$(git -C "$repo" branch --show-current 2>/dev/null)" = "main" ] || return 0
+  on_sync_branch "$repo" || return 0
   # fetch 失敗（オフライン等）はログに残して静かにスキップ
   if ! git -C "$repo" -c url.https://github.com/.insteadOf=git@github.com: fetch --quiet; then
     log "$repo: fetch failed（オフライン?）"
@@ -103,7 +120,7 @@ sync_repo() { # $1: リポジトリの絶対パス
   fi
   # upstream 未設定は「更新なし」と区別してログに残す（永久に同期されない誤設定の検知）
   if ! git -C "$repo" rev-parse -q --verify '@{u}' >/dev/null 2>&1; then
-    log "$repo: main に upstream が未設定のためスキップ"
+    log "$repo: $(sync_branch "$repo") に upstream が未設定のためスキップ"
     return 0
   fi
   # 取り込むものが無ければ終了

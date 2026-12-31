@@ -40,7 +40,9 @@ install.sh が導入するもの（何度でも再実行可）:
 - [`Brewfile`](Brewfile) のアプリとツール
 - VS Code の拡張
 - 各種の設定ファイル
-- 研究用リポジトリ eumesy/research-env（`~/ghq` 配下に clone）
+- 作業用のリポジトリ（`~/ghq` 配下に clone）
+  - 研究用: eumesy/research-env
+  - 業績管理・Web 更新用: [eumesy/publications](https://github.com/eumesy/publications)（更新の窓口）、[eumesy/public_html](https://github.com/eumesy/public_html)（個人ページ）
 
 初回の注意:
 
@@ -126,7 +128,7 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
 
 - この repo
 - [eumesy/ai](https://github.com/eumesy/ai)（AI 共通の設定と道具）
-- eumesy/research-env（作業中の変更か未 push の commit がある端末では更新されない）
+- 作業用の eumesy/research-env・eumesy/publications・eumesy/public_html（作業中の変更か未 push の commit がある端末では更新されない）
 - VS Code の Settings Sync
 
 ### 変更した端末側
@@ -161,7 +163,7 @@ git -C ~/dotfiles pull --rebase --autostash && ~/dotfiles/install.sh
 
 更新が届かないとき:
 
-- repo が main ブランチにあるか確認. 作業ブランチにいる間は取り込まない.
+- repo が main ブランチ（eumesy/public_html は master）にあるか確認. 作業ブランチにいる間は取り込まない.
 - ログ: `~/Library/Logs/com.eumesy.dotfiles-auto-sync.log`
 
 ### repo を改名するとき
