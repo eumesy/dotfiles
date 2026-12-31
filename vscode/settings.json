@@ -83,5 +83,6 @@
   // マウスホイールのスクロール量を上げる（既定 1）
   "terminal.integrated.mouseWheelScrollSensitivity": 3,
   // GPU 描画の不具合（文字欠け/ちらつき）回避のため無効化
-  "terminal.integrated.gpuAcceleration": "off"
+  "terminal.integrated.gpuAcceleration": "off",
+  "claudeCode.newLook": true
 }

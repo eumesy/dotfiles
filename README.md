@@ -2,6 +2,8 @@
 
 Mac のセットアップを 1 コマンドで再現.
 
+[AI 環境の配線図](#ai)
+
 ## アプリ一覧
 
 `login` = ログイン時に起動、`dock` = Dock に追加、`settings` = repo で管理している設定. 編集方法は「アプリごとの設定（APPS.tsv）」節.
@@ -124,9 +126,10 @@ install.sh の最後に、未完了の手順だけが順に案内される. 後�
 
 ## 複数 Mac での運用（変更の同期）
 
-同期の経路は 4 つ:
+同期の経路は 5 つ:
 
 - この repo
+- eumesy/dotfiles-private（非公開）. 各 Mac で一度 `install.sh` を実行すると、`~/.gitconfig.local` がこの repo の `gitconfig.local` を参照する. 既定のメールは GitHub noreply. 旧アドレスは各 Mac の `~/.gitconfig.email.before-dotfiles-private` に退避. 変更は private repo の main に commit & push すると、作業中の変更がない端末に自動反映される. 認証情報は入れない.
 - [eumesy/ai](https://github.com/eumesy/ai)（AI 共通の設定と道具）
 - 作業用の eumesy/research-env・eumesy/publications・eumesy/public_html（作業中の変更か未 push の commit がある端末では更新されない）
 - VS Code の Settings Sync
@@ -220,6 +223,57 @@ git -C ~/dotfiles pull --rebase --autostash && ~/dotfiles/install.sh
 
 - System Settings → Keyboard の Keyboard navigation がオンか確認し、対象のアプリを再起動.
 - macOS の権限ダイアログなら、ログアウトして入り直す.
+
+## AI
+
+### 手元で Mac Studio の画面を操作する
+
+```mermaid
+flowchart LR
+    air["MacBook Air"] ---|Thunderbolt| dock["CalDigit TS4"]
+    dock ---|Ethernet 直結| studio["Mac Studio"]
+```
+
+MacBook Air の「画面共有」で Mac Studio の直結用 IPv4 アドレスを指定する. インターネットには普段どおり Wi-Fi で接続する. [配線と設定の手順](macos/ethernet-direct.md)
+
+### 外出先から Mac Studio に接続する
+
+外出先の端末を同じ Tailscale ネットワークに参加させた場合の接続例.
+
+```mermaid
+flowchart LR
+    subgraph vpn["Tailscale（インターネット経由）"]
+        phone["iPhone"] -.- studio["Mac Studio"]
+        pad["iPad"] -.- studio
+        air["MacBook Air"] -.- studio
+    end
+```
+
+MacBook Air の「画面共有」では、Mac Studio の Tailscale 上の名前か IP アドレスを指定し、直結用とは別に保存する.
+
+### Mac でエージェントを使う
+
+```mermaid
+flowchart LR
+    rex["Rex"] -->|ターミナルで起動| claude["Claude Code"]
+    rex -->|ターミナルで起動| codex["Codex CLI"]
+    claude -->|レビューを依頼| codex
+    claude -->|gemini-ask で調査を依頼| gemini["Gemini"]
+    orca["Orca"] -->|worktree ごとに起動| agent["Codex"]
+```
+
+### GitHub から作業先の Mac にリポジトリを取得する
+
+```mermaid
+flowchart TD
+    github["GitHub · eumesy/dotfiles"] -->|ghq get eumesy/dotfiles| repo["~/ghq/github.com/eumesy/dotfiles"]
+    repo -->|Rex で移動| cli["CLI の作業ディレクトリ"]
+    repo -->|プロジェクトとして開く| orca["Orca"]
+    orca --> a["worktree A"]
+    orca --> b["worktree B"]
+```
+
+画面共有で Mac Studio を操作しているときは、Mac Studio 側のファイルを編集する. もう一方の Mac に変更を届けるには [複数 Mac での運用](#複数-mac-での運用変更の同期) を参照.
 
 ## Claude Code グローバル設定
 

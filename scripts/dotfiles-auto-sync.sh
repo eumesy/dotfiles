@@ -21,7 +21,7 @@
 #      settings.json / skills / CLAUDE.md → 「Claude 設定の更新。内容を確認」
 #      （Claude 設定は無人反映される設計なので、事後確認の通知を必ず出す。
 #      自分専用の repo だから許容している。共同編集にするなら見直す）
-#   research-env・publications・public_html は、手で編集する作業用の repo なので扱いを変える（FF_ONLY_REPOS）。未 commit の変更も
+#   dotfiles-private・research-env・publications・public_html は、手で編集する作業用の repo なので扱いを変える（FF_ONLY_REPOS）。未 commit の変更も
 #   未 push の commit も無いときだけ早送りし、それ以外はログに残して何もしない。3 と 4 は行わない。
 #   代わりに、動かしている PDF プレビューのプログラムが変わったら「install.sh を再実行」を通知する
 #
@@ -41,12 +41,14 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin"
 REPOS_DEFAULT=(
   "$HOME/ghq/github.com/eumesy/dotfiles"
   "$HOME/ghq/github.com/eumesy/ai"
+  "$HOME/ghq/github.com/eumesy/dotfiles-private"
   "$HOME/ghq/github.com/eumesy/research-env"
   "$HOME/ghq/github.com/eumesy/publications"
   "$HOME/ghq/github.com/eumesy/public_html"
 )
 # 作業中の tree に rebase / autostash を掛けず、早送りだけで取り込むリポジトリ
 FF_ONLY_REPOS=(
+  "$HOME/ghq/github.com/eumesy/dotfiles-private"
   "$HOME/ghq/github.com/eumesy/research-env"
   "$HOME/ghq/github.com/eumesy/publications"
   "$HOME/ghq/github.com/eumesy/public_html"

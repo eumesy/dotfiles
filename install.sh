@@ -153,9 +153,6 @@ for f in settings.json keybindings.json; do
 done
 
 # ---- 6. git ----
-# 未設定だと、git が「ユーザー名@ホスト名」を commit の author にしてしまう（Mac の名前を変えると author も変わる）。
-# 名前（user.name）は、macOS のアカウントのフルネームが使われるので設定しない
-git config --global user.email sho.yokoi@gmail.com
 git config --global credential.helper osxkeychain
 # リポジトリ同梱の git hooks を有効化（pre-commit で install.sh の冪等性 lint）
 git config core.hooksPath scripts/githooks
@@ -196,6 +193,7 @@ if ! gh_status="$(gh auth status --active --hostname github.com 2>&1)"; then
 MSG
   gh auth login --hostname github.com --git-protocol https --web --clipboard
 fi
+bash scripts/setup-private-git.sh
 # git-split-diffs（Brewfile）を git の pager にして diff/show/log -p を GitHub 風の
 # side-by-side・シンタックスハイライト表示にする。ターミナル内で完結する（VS Code を開かない）。
 # less -RFX で色を保ちつつ、1 画面に収まる差分はページャを介さず表示する（git-split-diffs 公式の推奨）。
